@@ -14,11 +14,11 @@ from testutils import configureTestImportPaths
 configureTestImportPaths(__file__)
 
 from cewe2pdf import convertMcf
-from albumConversionSession import AlbumConversionSession
-from ceweInfo import PdfProductStyle
+from conversion.albumConversionSession import AlbumConversionSession
+from conversion.ceweInfo import PdfProductStyle
 from infrastructure.extraLoggers import mustsee
-from pageLabels import PdfPageLabel, pageLabelDefinitions
-from pageSelection import PageSelection
+from conversion.pageLabels import PdfPageLabel, pageLabelDefinitions
+from conversion.pageSelection import PageSelection
 
 
 FIXTURE = PROJECT_ROOT / 'tests' / 'testEmptyPageOne' / 'test_emptyPageOne.mcf'

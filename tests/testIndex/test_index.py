@@ -28,7 +28,7 @@ from reportlab.pdfgen import canvas
 
 from compare_pdf import ComparePDF, ShowDiffsStyle # type: ignore
 from cewe2pdf import convertMcf # type: ignore
-from conversionState import ConversionState # type: ignore
+from conversion.conversionState import ConversionState # type: ignore
 from fonts.line_scales import LineScales # type: ignore
 from infrastructure.extraLoggers import mustsee # type: ignore
 from indexing.albumindex import AlbumIndex # type: ignore

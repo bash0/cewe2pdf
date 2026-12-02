@@ -15,7 +15,7 @@ from infrastructure.windowsIntegration import (_executableFolderFromCommand,
                                                 findInstalledCeweFolder,
                                                 isCeweInstallationFolder,
                                                 isExplorerLaunch)
-from albumConversionSession import AlbumConversionSession
+from conversion.albumConversionSession import AlbumConversionSession
 from infrastructure.extraLoggers import configlogger, mustsee
 
 

@@ -6,15 +6,15 @@ from typing import Callable
 # A failed page must be logged and the remainder of the album rendered.
 # pylint: disable=broad-exception-caught,too-many-arguments
 
-from backgrounds import processBackground
-from conversionState import ConversionState
-from ceweInfo import ProductInfo
-from cewePageResolver import ResolvedPage, resolvePages
+from backgrounds.rendering import processBackground
+from conversion.conversionState import ConversionState
+from conversion.ceweInfo import ProductInfo
+from conversion.cewePageResolver import ResolvedPage, resolvePages
+from conversion.pageLabels import labelForRenderedPage
+from conversion.pageNumbering import addPageNumber
+from conversion.pageTypes import PageProcessingType
+from conversion.renderContext import RenderContext
 from infrastructure.extraLoggers import mustsee
-from pageLabels import labelForRenderedPage
-from pageNumbering import addPageNumber
-from pageTypes import PageProcessingType
-from renderContext import RenderContext
 
 
 def parseInputPage(fotobook, mcfBaseFolder, backgroundLocations, imageDirectory, pdf,

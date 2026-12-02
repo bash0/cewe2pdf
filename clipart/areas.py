@@ -5,9 +5,9 @@ import logging
 from PIL import Image
 from reportlab.lib.utils import ImageReader
 
+from conversion.conversionState import ConversionState
+from conversion.renderContext import RenderContext
 from .catalog import getClipConfig, loadClipart
-from conversionState import ConversionState
-from renderContext import RenderContext
 
 
 def hasEnabledShadow(decoration):

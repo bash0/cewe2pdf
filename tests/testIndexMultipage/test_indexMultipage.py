@@ -25,7 +25,7 @@ from cewe2pdf import convertMcf # type: ignore
 from infrastructure.extraLoggers import mustsee # type: ignore
 
 from testutils import getLatestResultFile, getOutFileBasename, runModifications
-from imageareas import _isSavedIndexImage
+from images.areas import _isSavedIndexImage
 
 
 def test_savedIndexImageRecognitionUsesOutputStem():

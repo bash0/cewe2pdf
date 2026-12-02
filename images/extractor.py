@@ -24,7 +24,7 @@ def collectArgsAndExtract():
     class CustomArgFormatter(argparse.ArgumentDefaultsHelpFormatter, argparse.RawDescriptionHelpFormatter):
         pass
 
-    epilogText = "Example:\n   python imageExtractor.py"
+    epilogText = "Example:\n   python -m images.extractor"
     exampleFile = r"c:\path\to\my\files\my_nice_fotobook.mcfx"
     parser = argparse.ArgumentParser(description='Extract all the images (and data.mcf) from an mcfx file',
                                      epilog=f"{epilogText} {exampleFile}\n \n",

@@ -6,9 +6,9 @@ from reportlab.lib.fonts import tt2ps
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
-from ceweInfo import CeweInfo
+from conversion.ceweInfo import CeweInfo
+from conversion.conversionState import ConversionState
 from infrastructure.configUtils import getConfigurationBool
-from conversionState import ConversionState
 from infrastructure.extraLoggers import mustsee, configlogger
 from .otf import getTtfsFromOtfs
 from infrastructure.pathutils import (localfont_dir, systemfont_dirs,

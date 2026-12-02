@@ -2,8 +2,8 @@
 
 from dataclasses import dataclass
 
-from ceweInfo import ProductInfo
-from pageTypes import PageProcessingType
+from conversion.ceweInfo import ProductInfo
+from conversion.pageTypes import PageProcessingType
 
 
 @dataclass(frozen=True)

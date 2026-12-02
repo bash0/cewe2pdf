@@ -12,7 +12,7 @@ from unittest.mock import patch
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from conversionState import ConversionState
+from conversion.conversionState import ConversionState
 from fonts.manager import addAdditionalFontsFromFile, findAndRegisterFonts
 from infrastructure.extraLoggers import configlogger
 from infrastructure.pathutils import systemfont_dirs

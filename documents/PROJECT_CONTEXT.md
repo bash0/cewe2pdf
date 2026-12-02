@@ -69,7 +69,7 @@ Image-background offsets must be applied once, not once for the spread and again
 its right-hand page. Aspect-preserving crops are preferred to copying the editor's
 slightly softer or distorted resampling.
 
-`backgroundColouring.py` isolates the provisional HSV transform calibrated with
+`backgrounds/colouring.py` isolates the provisional HSV transform calibrated with
 background 485 and a controlled synthetic JPEG substituted for downloaded
 background 6480. The 485 template marks it `multicolor="1"` with
 `multicolor_id="9008"`; adding the same attributes to 6480 exposed colour variants

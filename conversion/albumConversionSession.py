@@ -16,17 +16,17 @@ from reportlab.pdfgen import canvas
 import pymupdf
 
 from indexing.albumindex import AlbumIndex
-from ceweInfo import ProductInfo, CeweInfo, PdfProductStyle
-from conversionSetup import prepareConversion
-from conversionState import ConversionState
+from conversion.ceweInfo import ProductInfo, CeweInfo, PdfProductStyle
+from conversion.conversionSetup import prepareConversion
+from conversion.conversionState import ConversionState
+from conversion.pageSelection import PageSelection
+from conversion.pageNumbering import PageNumberingInfo
+from conversion.pageLabels import pageLabelDefinitions
+from conversion.pages import processPages
+from conversion.renderContext import RenderContext
 from infrastructure.extraLoggers import (
     ConversionMessageCounters, configlogger, mustsee, page_rendering)
 from infrastructure.versionInfo import logVersionInformation
-from pageSelection import PageSelection
-from pageNumbering import PageNumberingInfo
-from pageLabels import pageLabelDefinitions
-from pages import processPages
-from renderContext import RenderContext
 from texts.links import addWebLinksToPdf, getAlbumTextUrls
 
 

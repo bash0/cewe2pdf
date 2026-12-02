@@ -2,7 +2,7 @@
 
 import logging
 
-from colorUtils import ReorderColorBytesMcf2Rl
+from decorations.colorUtils import ReorderColorBytesMcf2Rl
 
 
 def getTextBackground(area):

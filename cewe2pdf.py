@@ -84,13 +84,13 @@ import reportlab.lib.pagesizes
 import PIL
 
 from packaging.version import parse as parse_version
-from albumConversionSession import AlbumConversionSession
+from conversion.albumConversionSession import AlbumConversionSession
+from conversion.pageElements import processElements
+from conversion.pageSelection import parse_page_selection
 from infrastructure.windowsIntegration import (
     confirmInstallation, installWindowsIntegration, isExplorerLaunch,
     isWindowsFrozenExecutable,
     showMessage, uninstallWindowsIntegration)
-from pageElements import processElements
-from pageSelection import parse_page_selection
 
 pil_antialias = PIL.Image.Resampling.LANCZOS
 

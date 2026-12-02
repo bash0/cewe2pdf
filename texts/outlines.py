@@ -5,7 +5,7 @@ import logging
 
 from reportlab.platypus import Paragraph
 
-from colorUtils import ReorderColorBytesMcf2Rl
+from decorations.colorUtils import ReorderColorBytesMcf2Rl
 from texts.spacing import breakSpacedLines
 
 

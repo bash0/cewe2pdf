@@ -23,7 +23,7 @@ count for other machines.
 ## Where the work happens
 
 Follow the [conversion model](DEVELOPER_GUIDE.md#conversion-model) first.
-[imageareas.py](../imageareas.py) currently combines these operations:
+[images/areas.py](../images/areas.py) currently combines these operations:
 
 1. Resolve the source and optional passepartout resources; read EXIF metadata.
 2. Decode and orient the image, calculate the CEWE crop, crop and downsample.
@@ -152,7 +152,7 @@ the calling thread can additionally hold the result currently being drawn.
 The pool is created for the page batch and starts threads only when eligible
 jobs are submitted. A decoded-source cache is not included.
 
-`imageareas.preparePagePhotos` resolves requests for visible ordinary `.jpg`,
+`images.areas.preparePagePhotos` resolves requests for visible ordinary `.jpg`,
 `.jpeg` and `.png` image tags. Backgrounds, masks/passepartouts, SVGs, missing
 sources, saved index pictures, unknown corner shapes and GPS-enabled photos
 retain their existing serial handling. Filename extensions select eligibility;

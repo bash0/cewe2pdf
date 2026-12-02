@@ -26,16 +26,16 @@ Context: `/fotobook`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@art_id` | 41 | Ignored; Print production | Detailed article identifier or display name; productname and bundlesize drive conversion. [ceweInfo.py](../../ceweInfo.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@article_name` | 40 | Ignored; Print production | Detailed article identifier or display name; productname and bundlesize drive conversion. [ceweInfo.py](../../ceweInfo.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@externalProjectId` | 41 | Ignored; Editor bookkeeping | Project/container identity or format/version metadata; precise mode semantics unverified. [conversionSetup.py](../../conversionSetup.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@folderID` | 41 | Ignored; Editor bookkeeping | Project/container identity or format/version metadata; precise mode semantics unverified. [conversionSetup.py](../../conversionSetup.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@imagedir` | 41 | Used; Rendering | Image directory, product dispatch/fallback, or calendar start date. [albumConversionSession.py](../../albumConversionSession.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@isDataMcf` | 41 | Ignored; Editor bookkeeping | Project/container identity or format/version metadata; precise mode semantics unverified. [conversionSetup.py](../../conversionSetup.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@productname` | 41 | Used; Rendering | Image directory, product dispatch/fallback, or calendar start date. [ceweInfo.py](../../ceweInfo.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@art_id` | 41 | Ignored; Print production | Detailed article identifier or display name; productname and bundlesize drive conversion. [conversion/ceweInfo.py](../../conversion/ceweInfo.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@article_name` | 40 | Ignored; Print production | Detailed article identifier or display name; productname and bundlesize drive conversion. [conversion/ceweInfo.py](../../conversion/ceweInfo.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@externalProjectId` | 41 | Ignored; Editor bookkeeping | Project/container identity or format/version metadata; precise mode semantics unverified. [conversion/conversionSetup.py](../../conversion/conversionSetup.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@folderID` | 41 | Ignored; Editor bookkeeping | Project/container identity or format/version metadata; precise mode semantics unverified. [conversion/conversionSetup.py](../../conversion/conversionSetup.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@imagedir` | 41 | Used; Rendering | Image directory, product dispatch/fallback, or calendar start date. [conversion/albumConversionSession.py](../../conversion/albumConversionSession.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@isDataMcf` | 41 | Ignored; Editor bookkeeping | Project/container identity or format/version metadata; precise mode semantics unverified. [conversion/conversionSetup.py](../../conversion/conversionSetup.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@productname` | 41 | Used; Rendering | Image directory, product dispatch/fallback, or calendar start date. [conversion/ceweInfo.py](../../conversion/ceweInfo.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
 | `@startdatecalendarium` | 41 | Used; Rendering | Image directory, product dispatch/fallback, or calendar start date. [calendars/areas.py](../../calendars/areas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@useSpineLogo` | 36 | Excluded; Intentional omission | CEWE spine branding is deliberately omitted; this saved switch is not an outstanding feature request. [pageElements.py](../../pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@version` | 41 | Ignored; Editor bookkeeping | Project/container identity or format/version metadata; precise mode semantics unverified. [conversionSetup.py](../../conversionSetup.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@useSpineLogo` | 36 | Excluded; Intentional omission | CEWE spine branding is deliberately omitted; this saved switch is not an outstanding feature request. [conversion/pageElements.py](../../conversion/pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@version` | 41 | Ignored; Editor bookkeeping | Project/container identity or format/version metadata; precise mode semantics unverified. [conversion/conversionSetup.py](../../conversion/conversionSetup.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
 
 ### fotobook CalendarEvents CalendarEvent DateTime
 
@@ -91,9 +91,9 @@ Context: `/fotobook/addOns/addOn`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@ordertxt` | 15 | Ignored; Print production | Order/flyleaf option. PDF endpaper policy instead uses insideCoverWhite. [backgrounds.py](../../backgrounds.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@priceClass` | 15 | Ignored; Print production | Order/flyleaf option. PDF endpaper policy instead uses insideCoverWhite. [backgrounds.py](../../backgrounds.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@variant` | 15 | Ignored; Print production | Order/flyleaf option. PDF endpaper policy instead uses insideCoverWhite. [backgrounds.py](../../backgrounds.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@ordertxt` | 15 | Ignored; Print production | Order/flyleaf option. PDF endpaper policy instead uses insideCoverWhite. [backgrounds/rendering.py](../../backgrounds/rendering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@priceClass` | 15 | Ignored; Print production | Order/flyleaf option. PDF endpaper policy instead uses insideCoverWhite. [backgrounds/rendering.py](../../backgrounds/rendering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@variant` | 15 | Ignored; Print production | Order/flyleaf option. PDF endpaper policy instead uses insideCoverWhite. [backgrounds/rendering.py](../../backgrounds/rendering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
 
 ### fotobook articleConfig
 
@@ -101,12 +101,12 @@ Context: `/fotobook/articleConfig`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@normalpages` | 41 | Used; Rendering | normalpages supplies album count; totalpages supplies calendar/card count. [albumConversionSession.py](../../albumConversionSession.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@normalpages` | 41 | Used; Rendering | normalpages supplies album count; totalpages supplies calendar/card count. [conversion/albumConversionSession.py](../../conversion/albumConversionSession.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
 | `@pagenaming` | 41 | Uncertain; Uncertain | Observed 1, 2 and 16; likely product page-naming convention, not the visible pagenumbering record. | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
 | `@productvariant` | 2 | Ignored; Print production | Special finish or binding/product variant; exact switch semantics not fully established. | [a4l](../../tests/testCalendar/a4l/a4l.mcf) |
 | `@productvariant_visiblename` | 2 | Ignored; Print production | Special finish or binding/product variant; exact switch semantics not fully established. | [a4l](../../tests/testCalendar/a4l/a4l.mcf) |
 | `@spotColor` | 1 | Ignored; Print production | Special finish or binding/product variant; exact switch semantics not fully established. | [testClipart](../../tests/testClipart/testClipart.mcf) |
-| `@totalpages` | 41 | Used; Rendering | normalpages supplies album count; totalpages supplies calendar/card count. [albumConversionSession.py](../../albumConversionSession.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@totalpages` | 41 | Used; Rendering | normalpages supplies album count; totalpages supplies calendar/card count. [conversion/albumConversionSession.py](../../conversion/albumConversionSession.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
 
 ### fotobook colorSchemata calendararea
 
@@ -191,7 +191,7 @@ Context: `/fotobook/fotoRelationships/foto`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@id` | 55 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [imageareas.py](../../imageareas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@id` | 55 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [images/areas.py](../../images/areas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
 
 ### fotobook fotoRelationships foto foto
 
@@ -199,8 +199,8 @@ Context: `/fotobook/fotoRelationships/foto/foto`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@id` | 28 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [imageareas.py](../../imageareas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@nature` | 28 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [imageareas.py](../../imageareas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@id` | 28 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [images/areas.py](../../images/areas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@nature` | 28 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [images/areas.py](../../images/areas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
 
 ### fotobook fotoRelationships foto foto foto
 
@@ -208,8 +208,8 @@ Context: `/fotobook/fotoRelationships/foto/foto/foto`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@id` | 2 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [imageareas.py](../../imageareas.py). | [testImageOperations](../../tests/testImageOperations/test_imageOperations.mcf) |
-| `@nature` | 2 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [imageareas.py](../../imageareas.py). | [testImageOperations](../../tests/testImageOperations/test_imageOperations.mcf) |
+| `@id` | 2 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [images/areas.py](../../images/areas.py). | [testImageOperations](../../tests/testImageOperations/test_imageOperations.mcf) |
+| `@nature` | 2 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [images/areas.py](../../images/areas.py). | [testImageOperations](../../tests/testImageOperations/test_imageOperations.mcf) |
 
 ### fotobook fotoRelationships foto foto foto foto
 
@@ -217,8 +217,8 @@ Context: `/fotobook/fotoRelationships/foto/foto/foto/foto`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@id` | 2 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [imageareas.py](../../imageareas.py). | [testImageOperations](../../tests/testImageOperations/test_imageOperations.mcf) |
-| `@nature` | 2 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [imageareas.py](../../imageareas.py). | [testImageOperations](../../tests/testImageOperations/test_imageOperations.mcf) |
+| `@id` | 2 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [images/areas.py](../../images/areas.py). | [testImageOperations](../../tests/testImageOperations/test_imageOperations.mcf) |
+| `@nature` | 2 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [images/areas.py](../../images/areas.py). | [testImageOperations](../../tests/testImageOperations/test_imageOperations.mcf) |
 
 ### fotobook fotoRelationships foto foto foto foto foto
 
@@ -226,8 +226,8 @@ Context: `/fotobook/fotoRelationships/foto/foto/foto/foto/foto`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@id` | 1 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [imageareas.py](../../imageareas.py). | [testTabs](../../tests/testTabs/testTabs.mcf) |
-| `@nature` | 1 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [imageareas.py](../../imageareas.py). | [testTabs](../../tests/testTabs/testTabs.mcf) |
+| `@id` | 1 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [images/areas.py](../../images/areas.py). | [testTabs](../../tests/testTabs/testTabs.mcf) |
+| `@nature` | 1 | Ignored; Editor bookkeeping | Copy/modified-image provenance; renderer opens the selected image filename rather than replaying this history. [images/areas.py](../../images/areas.py). | [testTabs](../../tests/testTabs/testTabs.mcf) |
 
 ### fotobook holidays
 
@@ -247,11 +247,11 @@ Context: `/fotobook/page`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@designStyleID` | 1098 | Ignored; Editor bookkeeping | Style/template provenance; final positions and actual artwork are used. [pageElements.py](../../pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@designStyleTemplateName` | 179 | Ignored; Editor bookkeeping | Style/template provenance; final positions and actual artwork are used. [pageElements.py](../../pageElements.py). | [testClipartColorReplacement](../../tests/testClipartColorReplacement/test_clipart_colorreplacement.mcf), pagenr 0 |
-| `@pagenr` | 1175 | Used; Rendering | Page selection, pairing and cover/product roles, including XPath selectors. [cewePageResolver.py](../../cewePageResolver.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@rotation` | 1175 | Uncertain; Uncertain | Page-level rotation field ignored; all observed values zero. CEWE documents object and editing-view rotation, but the XML field meaning is unconfirmed. [pages.py](../../pages.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@type` | 1175 | Used; Rendering | Page selection, pairing and cover/product roles, including XPath selectors. [cewePageResolver.py](../../cewePageResolver.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@designStyleID` | 1098 | Ignored; Editor bookkeeping | Style/template provenance; final positions and actual artwork are used. [conversion/pageElements.py](../../conversion/pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@designStyleTemplateName` | 179 | Ignored; Editor bookkeeping | Style/template provenance; final positions and actual artwork are used. [conversion/pageElements.py](../../conversion/pageElements.py). | [testClipartColorReplacement](../../tests/testClipartColorReplacement/test_clipart_colorreplacement.mcf), pagenr 0 |
+| `@pagenr` | 1175 | Used; Rendering | Page selection, pairing and cover/product roles, including XPath selectors. [conversion/cewePageResolver.py](../../conversion/cewePageResolver.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@rotation` | 1175 | Uncertain; Uncertain | Page-level rotation field ignored; all observed values zero. CEWE documents object and editing-view rotation, but the XML field meaning is unconfirmed. [conversion/pages.py](../../conversion/pages.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@type` | 1175 | Used; Rendering | Page selection, pairing and cover/product roles, including XPath selectors. [conversion/cewePageResolver.py](../../conversion/cewePageResolver.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
 
 ### fotobook page area
 
@@ -259,10 +259,10 @@ Context: `/fotobook/page/area`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@areatype` | 1255 | Partial; Rendering | Used for product/calendar recognition and clip-art dispatch; other drawing is selected by child tags. No spine-logo path. [pageElements.py](../../pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@association` | 64 | Ignored; Editor bookkeeping | Layout association or content-membership marker; does not rerun a layout. [pageElements.py](../../pageElements.py). | [a4l](../../tests/testCalendar/a4l/a4l.mcf), pagenr 0 |
+| `@areatype` | 1255 | Partial; Rendering | Used for product/calendar recognition and clip-art dispatch; other drawing is selected by child tags. No spine-logo path. [conversion/pageElements.py](../../conversion/pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@association` | 64 | Ignored; Editor bookkeeping | Layout association or content-membership marker; does not rerun a layout. [conversion/pageElements.py](../../conversion/pageElements.py). | [a4l](../../tests/testCalendar/a4l/a4l.mcf), pagenr 0 |
 | `@backgroundcolor` | 35 | Used; Rendering | Text-area background, including alpha; not textFormat backgroundColor. [texts/backgrounds.py](../../texts/backgrounds.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 3 |
-| `@layoutContent` | 11 | Ignored; Editor bookkeeping | Layout association or content-membership marker; does not rerun a layout. [pageElements.py](../../pageElements.py). | [testClipartColorReplacement](../../tests/testClipartColorReplacement/test_clipart_colorreplacement.mcf), pagenr 2 |
+| `@layoutContent` | 11 | Ignored; Editor bookkeeping | Layout association or content-membership marker; does not rerun a layout. [conversion/pageElements.py](../../conversion/pageElements.py). | [testClipartColorReplacement](../../tests/testClipartColorReplacement/test_clipart_colorreplacement.mcf), pagenr 2 |
 
 ### fotobook page area calendararea
 
@@ -311,7 +311,7 @@ Context: `/fotobook/page/area/decoration`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@alpha` | 13 | Used; Rendering | Decoration opacity, border, enabled shadow, corner geometry or TextArt control. corner/where is selected via XPath. [imageareas.py](../../imageareas.py). | [testGeoLinks](../../tests/testGeoLinks/testGeoLinks.mcf), pagenr 2 |
+| `@alpha` | 13 | Used; Rendering | Decoration opacity, border, enabled shadow, corner geometry or TextArt control. corner/where is selected via XPath. [images/areas.py](../../images/areas.py). | [testGeoLinks](../../tests/testGeoLinks/testGeoLinks.mcf), pagenr 2 |
 
 ### fotobook page area decoration border
 
@@ -373,8 +373,8 @@ Context: `/fotobook/page/area/designElementIDs`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@clipart` | 81 | Duplicate; Duplicate representation | Catalogue/template ID copy; actual background, image or clipart child record drives lookup. [pageElements.py](../../pageElements.py). | [testClipart](../../tests/testClipart/testClipart.mcf), pagenr 0 |
-| `@passepartout` | 23 | Duplicate; Duplicate representation | Catalogue/template ID copy; actual background, image or clipart child record drives lookup. [pageElements.py](../../pageElements.py). | [testClipartColorReplacement](../../tests/testClipartColorReplacement/test_clipart_colorreplacement.mcf), pagenr 0 |
+| `@clipart` | 81 | Duplicate; Duplicate representation | Catalogue/template ID copy; actual background, image or clipart child record drives lookup. [conversion/pageElements.py](../../conversion/pageElements.py). | [testClipart](../../tests/testClipart/testClipart.mcf), pagenr 0 |
+| `@passepartout` | 23 | Duplicate; Duplicate representation | Catalogue/template ID copy; actual background, image or clipart child record drives lookup. [conversion/pageElements.py](../../conversion/pageElements.py). | [testClipartColorReplacement](../../tests/testClipartColorReplacement/test_clipart_colorreplacement.mcf), pagenr 0 |
 
 ### fotobook page area image
 
@@ -382,9 +382,9 @@ Context: `/fotobook/page/area/image`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@filename` | 184 | Used; Rendering | Selected image file or passepartout resource ID. [imageareas.py](../../imageareas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
-| `@passepartoutDesignElementId` | 23 | Used; Rendering | Selected image file or passepartout resource ID. [imageareas.py](../../imageareas.py). | [testClipartColorReplacement](../../tests/testClipartColorReplacement/test_clipart_colorreplacement.mcf), pagenr 0 |
-| `@useABK` | 184 | Ignored; Print production | Very likely automatic image correction; stored pixels are used without CEWE lab enhancement. [imageareas.py](../../imageareas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
+| `@filename` | 184 | Used; Rendering | Selected image file or passepartout resource ID. [images/areas.py](../../images/areas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
+| `@passepartoutDesignElementId` | 23 | Used; Rendering | Selected image file or passepartout resource ID. [images/areas.py](../../images/areas.py). | [testClipartColorReplacement](../../tests/testClipartColorReplacement/test_clipart_colorreplacement.mcf), pagenr 0 |
+| `@useABK` | 184 | Ignored; Print production | Very likely automatic image correction; stored pixels are used without CEWE lab enhancement. [images/areas.py](../../images/areas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
 
 ### fotobook page area image ClipartConfiguration
 
@@ -410,9 +410,9 @@ Context: `/fotobook/page/area/image/cutout`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@left` | 184 | Used; Rendering | Source crop position and scale. [imageareas.py](../../imageareas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
-| `@scale` | 184 | Used; Rendering | Source crop position and scale. [imageareas.py](../../imageareas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
-| `@top` | 184 | Used; Rendering | Source crop position and scale. [imageareas.py](../../imageareas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
+| `@left` | 184 | Used; Rendering | Source crop position and scale. [images/areas.py](../../images/areas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
+| `@scale` | 184 | Used; Rendering | Source crop position and scale. [images/areas.py](../../images/areas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
+| `@top` | 184 | Used; Rendering | Source crop position and scale. [images/areas.py](../../images/areas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
 
 ### fotobook page area image quality
 
@@ -420,12 +420,12 @@ Context: `/fotobook/page/area/image/quality`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@jpeg` | 163 | Ignored; Editor bookkeeping | Probable cached assessment score, not established as an editing-filter instruction. [imageareas.py](../../imageareas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
-| `@noise` | 178 | Ignored; Editor bookkeeping | Probable cached assessment score, not established as an editing-filter instruction. [imageareas.py](../../imageareas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
-| `@resolution` | 163 | Ignored; Editor bookkeeping | Probable cached assessment score, not established as an editing-filter instruction. [imageareas.py](../../imageareas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
-| `@sharpness` | 178 | Ignored; Editor bookkeeping | Probable cached assessment score, not established as an editing-filter instruction. [imageareas.py](../../imageareas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
-| `@summarized` | 163 | Ignored; Editor bookkeeping | Probable cached assessment score, not established as an editing-filter instruction. [imageareas.py](../../imageareas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
-| `@texture` | 178 | Ignored; Editor bookkeeping | Probable cached assessment score, not established as an editing-filter instruction. [imageareas.py](../../imageareas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
+| `@jpeg` | 163 | Ignored; Editor bookkeeping | Probable cached assessment score, not established as an editing-filter instruction. [images/areas.py](../../images/areas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
+| `@noise` | 178 | Ignored; Editor bookkeeping | Probable cached assessment score, not established as an editing-filter instruction. [images/areas.py](../../images/areas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
+| `@resolution` | 163 | Ignored; Editor bookkeeping | Probable cached assessment score, not established as an editing-filter instruction. [images/areas.py](../../images/areas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
+| `@sharpness` | 178 | Ignored; Editor bookkeeping | Probable cached assessment score, not established as an editing-filter instruction. [images/areas.py](../../images/areas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
+| `@summarized` | 163 | Ignored; Editor bookkeeping | Probable cached assessment score, not established as an editing-filter instruction. [images/areas.py](../../images/areas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
+| `@texture` | 178 | Ignored; Editor bookkeeping | Probable cached assessment score, not established as an editing-filter instruction. [images/areas.py](../../images/areas.py). | [a4p](../../tests/testCalendar/a4p/a4p.mcf), pagenr 1 |
 
 ### fotobook page area imagebackground
 
@@ -433,9 +433,9 @@ Context: `/fotobook/page/area/imagebackground`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@backgroundPosition` | 9 | Duplicate; Duplicate representation | Side/spread hint is not read; positioned area and page pairing determine placement. [imageareas.py](../../imageareas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 10 |
-| `@filename` | 9 | Used; Rendering | Selected image file or passepartout resource ID. [imageareas.py](../../imageareas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 10 |
-| `@useABK` | 9 | Ignored; Print production | Very likely automatic image correction; stored pixels are used without CEWE lab enhancement. [imageareas.py](../../imageareas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 10 |
+| `@backgroundPosition` | 9 | Duplicate; Duplicate representation | Side/spread hint is not read; positioned area and page pairing determine placement. [images/areas.py](../../images/areas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 10 |
+| `@filename` | 9 | Used; Rendering | Selected image file or passepartout resource ID. [images/areas.py](../../images/areas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 10 |
+| `@useABK` | 9 | Ignored; Print production | Very likely automatic image correction; stored pixels are used without CEWE lab enhancement. [images/areas.py](../../images/areas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 10 |
 
 ### fotobook page area imagebackground cutout
 
@@ -443,9 +443,9 @@ Context: `/fotobook/page/area/imagebackground/cutout`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@left` | 9 | Used; Rendering | Source crop position and scale. [imageareas.py](../../imageareas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 10 |
-| `@scale` | 9 | Used; Rendering | Source crop position and scale. [imageareas.py](../../imageareas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 10 |
-| `@top` | 9 | Used; Rendering | Source crop position and scale. [imageareas.py](../../imageareas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 10 |
+| `@left` | 9 | Used; Rendering | Source crop position and scale. [images/areas.py](../../images/areas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 10 |
+| `@scale` | 9 | Used; Rendering | Source crop position and scale. [images/areas.py](../../images/areas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 10 |
+| `@top` | 9 | Used; Rendering | Source crop position and scale. [images/areas.py](../../images/areas.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 10 |
 
 ### fotobook page area position
 
@@ -453,12 +453,12 @@ Context: `/fotobook/page/area/position`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@height` | 1255 | Used; Rendering | Area dimensions, centre/placement and rotation. [pageElements.py](../../pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@left` | 1255 | Used; Rendering | Area dimensions, centre/placement and rotation. [pageElements.py](../../pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@rotation` | 1255 | Used; Rendering | Area dimensions, centre/placement and rotation. [pageElements.py](../../pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@top` | 1255 | Used; Rendering | Area dimensions, centre/placement and rotation. [pageElements.py](../../pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@width` | 1255 | Used; Rendering | Area dimensions, centre/placement and rotation. [pageElements.py](../../pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@zposition` | 1255 | Used; Diagnostics | Warns on decreasing known numeric z-values; equal values allowed, unavailable values skipped. Painting retains XML order. [pageElements.py](../../pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@height` | 1255 | Used; Rendering | Area dimensions, centre/placement and rotation. [conversion/pageElements.py](../../conversion/pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@left` | 1255 | Used; Rendering | Area dimensions, centre/placement and rotation. [conversion/pageElements.py](../../conversion/pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@rotation` | 1255 | Used; Rendering | Area dimensions, centre/placement and rotation. [conversion/pageElements.py](../../conversion/pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@top` | 1255 | Used; Rendering | Area dimensions, centre/placement and rotation. [conversion/pageElements.py](../../conversion/pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@width` | 1255 | Used; Rendering | Area dimensions, centre/placement and rotation. [conversion/pageElements.py](../../conversion/pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@zposition` | 1255 | Used; Diagnostics | Warns on decreasing known numeric z-values; equal values allowed, unavailable values skipped. Painting retains XML order. [conversion/pageElements.py](../../conversion/pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
 
 ### fotobook page area smartlayout
 
@@ -466,7 +466,7 @@ Context: `/fotobook/page/area/smartlayout`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@isAutoGenerated` | 53 | Ignored; Editor bookkeeping | Editor layout generation, spacing or association list; final positioned areas are rendered. [pageElements.py](../../pageElements.py). | [a4l](../../tests/testCalendar/a4l/a4l.mcf), pagenr 0 |
+| `@isAutoGenerated` | 53 | Ignored; Editor bookkeeping | Editor layout generation, spacing or association list; final positioned areas are rendered. [conversion/pageElements.py](../../conversion/pageElements.py). | [a4l](../../tests/testCalendar/a4l/a4l.mcf), pagenr 0 |
 
 ### fotobook page area smartlayout associations association
 
@@ -474,7 +474,7 @@ Context: `/fotobook/page/area/smartlayout/associations/association`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `#text` | 64 | Ignored; Editor bookkeeping | Editor layout generation, spacing or association list; final positioned areas are rendered. [pageElements.py](../../pageElements.py). | [a4l](../../tests/testCalendar/a4l/a4l.mcf), pagenr 0 |
+| `#text` | 64 | Ignored; Editor bookkeeping | Editor layout generation, spacing or association list; final positioned areas are rendered. [conversion/pageElements.py](../../conversion/pageElements.py). | [a4l](../../tests/testCalendar/a4l/a4l.mcf), pagenr 0 |
 
 ### fotobook page area smartlayout spacing
 
@@ -482,7 +482,7 @@ Context: `/fotobook/page/area/smartlayout/spacing`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@horizontal` | 192 | Ignored; Editor bookkeeping | Editor layout generation, spacing or association list; final positioned areas are rendered. [pageElements.py](../../pageElements.py). | [a4l](../../tests/testCalendar/a4l/a4l.mcf), pagenr 0 |
+| `@horizontal` | 192 | Ignored; Editor bookkeeping | Editor layout generation, spacing or association list; final positioned areas are rendered. [conversion/pageElements.py](../../conversion/pageElements.py). | [a4l](../../tests/testCalendar/a4l/a4l.mcf), pagenr 0 |
 
 ### fotobook page area text
 
@@ -528,14 +528,14 @@ Context: `/fotobook/page/background`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@alignment` | 1175 | Used; Rendering | Image resource, source-window alignment or empirical hue/fading transform. [backgrounds.py](../../backgrounds.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@designElementId` | 2242 | Used; Rendering | Image resource, source-window alignment or empirical hue/fading transform. [backgrounds.py](../../backgrounds.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@fading` | 21 | Used; Rendering | Image resource, source-window alignment or empirical hue/fading transform. [backgrounds.py](../../backgrounds.py). | [testColourBackgrounds](../../tests/testColourBackgrounds/testColourBackgrounds.mcf), pagenr 1 |
-| `@hue` | 21 | Used; Rendering | Image resource, source-window alignment or empirical hue/fading transform. [backgrounds.py](../../backgrounds.py). | [testColourBackgrounds](../../tests/testColourBackgrounds/testColourBackgrounds.mcf), pagenr 1 |
-| `@layout` | 1067 | Ignored; Editor bookkeeping | Layout-template record; painted background selected by presence of alignment. [backgrounds.py](../../backgrounds.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@rotation` | 1175 | Partial; Rendering | Read to warn about unsupported nonzero rotation; only zero occurs. [backgrounds.py](../../backgrounds.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@templatename` | 1067 | Ignored; Editor bookkeeping | Layout-template record; painted background selected by presence of alignment. [backgrounds.py](../../backgrounds.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@type` | 1175 | Partial; Rendering | Type 1 supported; unsupported types are diagnosed. Only type 1 occurs. [backgrounds.py](../../backgrounds.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@alignment` | 1175 | Used; Rendering | Image resource, source-window alignment or empirical hue/fading transform. [backgrounds/rendering.py](../../backgrounds/rendering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@designElementId` | 2242 | Used; Rendering | Image resource, source-window alignment or empirical hue/fading transform. [backgrounds/rendering.py](../../backgrounds/rendering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@fading` | 21 | Used; Rendering | Image resource, source-window alignment or empirical hue/fading transform. [backgrounds/rendering.py](../../backgrounds/rendering.py). | [testColourBackgrounds](../../tests/testColourBackgrounds/testColourBackgrounds.mcf), pagenr 1 |
+| `@hue` | 21 | Used; Rendering | Image resource, source-window alignment or empirical hue/fading transform. [backgrounds/rendering.py](../../backgrounds/rendering.py). | [testColourBackgrounds](../../tests/testColourBackgrounds/testColourBackgrounds.mcf), pagenr 1 |
+| `@layout` | 1067 | Ignored; Editor bookkeeping | Layout-template record; painted background selected by presence of alignment. [backgrounds/rendering.py](../../backgrounds/rendering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@rotation` | 1175 | Partial; Rendering | Read to warn about unsupported nonzero rotation; only zero occurs. [backgrounds/rendering.py](../../backgrounds/rendering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@templatename` | 1067 | Ignored; Editor bookkeeping | Layout-template record; painted background selected by presence of alignment. [backgrounds/rendering.py](../../backgrounds/rendering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@type` | 1175 | Partial; Rendering | Type 1 supported; unsupported types are diagnosed. Only type 1 occurs. [backgrounds/rendering.py](../../backgrounds/rendering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
 
 ### fotobook page bundlesize
 
@@ -543,8 +543,8 @@ Context: `/fotobook/page/bundlesize`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@height` | 1175 | Used; Rendering | Page/spread dimensions and product geometry diagnostics. [pages.py](../../pages.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@width` | 1175 | Used; Rendering | Page/spread dimensions and product geometry diagnostics. [pages.py](../../pages.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@height` | 1175 | Used; Rendering | Page/spread dimensions and product geometry diagnostics. [conversion/pages.py](../../conversion/pages.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@width` | 1175 | Used; Rendering | Page/spread dimensions and product geometry diagnostics. [conversion/pages.py](../../conversion/pages.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
 
 ### fotobook page designElementIDs
 
@@ -552,10 +552,10 @@ Context: `/fotobook/page/designElementIDs`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@background` | 1175 | Duplicate; Duplicate representation | Catalogue/template ID copy; actual background, image or clipart child record drives lookup. [pageElements.py](../../pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@content` | 4 | Duplicate; Duplicate representation | Catalogue/template ID copy; actual background, image or clipart child record drives lookup. [pageElements.py](../../pageElements.py). | [a4l](../../tests/testCalendar/a4l/a4l.mcf), pagenr 0 |
-| `@layout` | 1067 | Duplicate; Duplicate representation | Catalogue/template ID copy; actual background, image or clipart child record drives lookup. [pageElements.py](../../pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
-| `@styles_v2` | 599 | Duplicate; Duplicate representation | Catalogue/template ID copy; actual background, image or clipart child record drives lookup. [pageElements.py](../../pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@background` | 1175 | Duplicate; Duplicate representation | Catalogue/template ID copy; actual background, image or clipart child record drives lookup. [conversion/pageElements.py](../../conversion/pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@content` | 4 | Duplicate; Duplicate representation | Catalogue/template ID copy; actual background, image or clipart child record drives lookup. [conversion/pageElements.py](../../conversion/pageElements.py). | [a4l](../../tests/testCalendar/a4l/a4l.mcf), pagenr 0 |
+| `@layout` | 1067 | Duplicate; Duplicate representation | Catalogue/template ID copy; actual background, image or clipart child record drives lookup. [conversion/pageElements.py](../../conversion/pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
+| `@styles_v2` | 599 | Duplicate; Duplicate representation | Catalogue/template ID copy; actual background, image or clipart child record drives lookup. [conversion/pageElements.py](../../conversion/pageElements.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf), pagenr 0 |
 
 ### fotobook pagenumbering
 
@@ -563,17 +563,17 @@ Context: `/fotobook/pagenumbering`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@bgcolor` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [pageNumbering.py](../../pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@fontbold` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [pageNumbering.py](../../pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@fontfamily` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [pageNumbering.py](../../pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@fontitalics` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [pageNumbering.py](../../pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@fontsize` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [pageNumbering.py](../../pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@format` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [pageNumbering.py](../../pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@margin` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [pageNumbering.py](../../pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@position` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [pageNumbering.py](../../pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@textcolor` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [pageNumbering.py](../../pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@textstring` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [pageNumbering.py](../../pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
-| `@verticalMargin` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [pageNumbering.py](../../pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@bgcolor` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [conversion/pageNumbering.py](../../conversion/pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@fontbold` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [conversion/pageNumbering.py](../../conversion/pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@fontfamily` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [conversion/pageNumbering.py](../../conversion/pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@fontitalics` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [conversion/pageNumbering.py](../../conversion/pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@fontsize` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [conversion/pageNumbering.py](../../conversion/pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@format` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [conversion/pageNumbering.py](../../conversion/pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@margin` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [conversion/pageNumbering.py](../../conversion/pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@position` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [conversion/pageNumbering.py](../../conversion/pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@textcolor` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [conversion/pageNumbering.py](../../conversion/pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@textstring` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [conversion/pageNumbering.py](../../conversion/pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@verticalMargin` | 36 | Used; Rendering | Page-number format, font, colour, background, placement or label substitution; position zero disables it. [conversion/pageNumbering.py](../../conversion/pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
 
 ### fotobook pagenumbering outline
 
@@ -581,7 +581,7 @@ Context: `/fotobook/pagenumbering/outline`.
 
 | Field | N | Handling and category | Interpretation and code evidence | Example |
 | --- | ---: | --- | --- | --- |
-| `@width` | 36 | Deferred; Deferred capability | Native page-number outlines are confirmed but deliberately not implemented until needed. Backgrounds already use pagenumbering/bgcolor. [pageNumbering.py](../../pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
+| `@width` | 36 | Deferred; Deferred capability | Native page-number outlines are confirmed but deliberately not implemented until needed. Backgrounds already use pagenumbering/bgcolor. [conversion/pageNumbering.py](../../conversion/pageNumbering.py). | [testBackgroundAlignment](../../tests/testBackgroundAlignment/testBackgroundAlignment.mcf) |
 
 ### fotobook project
 

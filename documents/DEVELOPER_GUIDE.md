@@ -17,8 +17,8 @@ Prepare the [source environment](../README.md#install), then follow the
 [test workflow](../tests/README.md#running-tests). Run commands from the repository root.
 
 The public entry point is `convertMcf(...)` in [cewe2pdf.py](../cewe2pdf.py).
-For an initial code reading, follow `albumConversionSession.py`, `conversionSetup.py`,
-`ceweInfo.py`, `cewePageResolver.py`, then `pages.py`, `backgrounds.py`, and `pageElements.py`.
+For an initial code reading, follow `conversion/albumConversionSession.py`, `conversion/conversionSetup.py`,
+`conversion/ceweInfo.py`, `conversion/cewePageResolver.py`, then `conversion/pages.py`, `backgrounds/rendering.py`, and `conversion/pageElements.py`.
 
 ## Conversion model
 
@@ -33,9 +33,9 @@ flowchart TD
     Resources --> Session[AlbumConversionSession]
     Session --> Product[ProductInfo.pdfStyleFromMcf]
     Product --> Resolver[resolvePages]
-    Resolver --> Page[pages.py]
-    Page --> Background[backgrounds.py]
-    Page --> Areas[pageElements.py]
+    Resolver --> Page[conversion/pages.py]
+    Page --> Background[backgrounds/rendering.py]
+    Page --> Areas[conversion/pageElements.py]
     Areas --> Specialists[images, texts, clip art, calendars and decorations]
     Specialists --> PDF[ReportLab PDF canvas]
     Session --> Index[optional album index]
@@ -44,7 +44,7 @@ flowchart TD
 
 `AlbumConversionSession` is the lifetime boundary. It prepares the album, creates and saves the ReportLab canvas, owns temporary files and diagnostic counters, and cleans those resources up even when rendering fails. Do not add conversion-time mutable globals: one Python process may convert several albums.
 
-`pageElements.processElements` owns a page-scoped photo preparation batch.
+`conversion.pageElements.processElements` owns a page-scoped photo preparation batch.
 `images.preparation` crops, resizes and encodes eligible photos using a bounded
 thread pool (three threads by default; `photoPreparationThreads = 1` disables it).
 Only resolved values cross into jobs. The calling thread consumes results in
@@ -86,7 +86,7 @@ MCF geometry is in tenths of a millimetre; ReportLab geometry is in points. `Ren
 
 ### Album pages are asymmetric
 
-CEWE album XML does not map cleanly to visible pages. `cewePageResolver.py` is the single location for this interpretation. It yields immutable `ResolvedPage` values; `pages.py` performs drawing and decides when to call `showPage()`.
+CEWE album XML does not map cleanly to visible pages. `conversion/cewePageResolver.py` is the single location for this interpretation. It yields immutable `ResolvedPage` values; `conversion/pages.py` performs drawing and decides when to call `showPage()`.
 
 - The composite `fullcover` MCF record supplies visible cover/spine artwork. The separate `spine` record is structural metadata and is not independently drawn.
 - The opening `emptypage` record can hold the first real content page, while normal page 1 supplies its background. The resolver labels those operations `FrontInsideCoverBackground` and `OpeningContentPage`.
@@ -97,25 +97,26 @@ When changing those rules, extend `tests/testCewePageResolver/test_cewePageResol
 
 ## Source layout
 
-The top level retains the conversion spine and cross-cutting modules. Specialist packages keep feature code out of `pageElements.py`.
+The top level retains `cewe2pdf.py`, test launchers/support and the `mcfx.py`
+compatibility wrapper. `conversion/` groups the conversion spine; specialist
+packages keep feature code out of `conversion/pageElements.py`.
 
 | Location | Responsibility |
 | --- | --- |
+| `conversion/` | Conversion lifetime, setup, state/context, product interpretation, page resolution, selection, labels, numbering and area dispatch. |
 | `calendars/` | Calendar area rendering; CEWE schemas/layouts; localised month, weekday, holiday, and personal-event data; layout substitutions. |
 | `texts/` | CEWE HTML-like text, markup, lists, tabs, spacing, outlines, and text art. |
-| `decorations/` | Borders, corners, passepartouts, and shadows used by image/text/clip-art areas. |
-| `images/` | Canvas-independent crop/resize helpers and bounded parallel photo preparation. |
+| `decorations/` | Borders, corners, passepartouts, shadows, shared CEWE colour decoding, and ReportLab colour frames. |
+| `images/` | Image-area rendering, EXIF/orientation helpers, MCFX image extraction, and bounded parallel photo preparation. |
 | `clipart/` | Clip-art catalogue lookup, area rendering, and CEWE `.clp` parsing. |
 | `fonts/` | Font discovery and registration, OTF handling, line-scale rules, Unicode character-support checks, missing-character handling, and optional alternative-font suggestions. |
 | `indexing/` | The optional cewe2pdf-only album index. |
 | `infrastructure/` | Configuration helpers, paths, version/build information, logging, and Windows Explorer integration. |
-| `imageareas.py`, `imageUtils.py`, `imageExtractor.py` | Image-area rendering, shared image helpers, and image extraction. Image rendering remains top-level because it is tightly coupled to page-area traversal. |
-| `colorUtils.py`, `colorFrame.py` | Shared CEWE colour decoding and colour-frame support. |
-| `pageNumbering.py` | Optional page-number drawing. |
+| `backgrounds/` | Page-background rendering and CEWE hue/fading recolouring. |
 
 Package `__init__.py` files deliberately contain no public façade. Import the specific module which provides the operation you need.
 
-`pageElements.py` paints areas in saved XML order and delegates to the specialist
+`conversion/pageElements.py` paints areas in saved XML order and delegates to the specialist
 modules. A diagnostic warns if known numeric `zposition` values decrease, but
 does not reorder the areas. The audited fixtures use nondecreasing z-values.
 See the [drawing-order audit](CodexAnalysis/MCF_DATA_AUDIT.md#drawing-order) before changing
@@ -198,7 +199,7 @@ The GitHub workflow treats Python syntax/undefined-name flake8 findings as error
 
 ```bash
 python -m flake8 .
-python -m pylint --rcfile=.pylintrc *.py calendars clipart decorations fonts images indexing infrastructure texts
+python -m pylint --rcfile=.pylintrc *.py conversion backgrounds calendars clipart decorations fonts images indexing infrastructure texts
 ```
 
 Use a local pylint suppression only when the parameter-rich rendering boundary is genuinely clearer than an artificial wrapper; explain the reason in a nearby comment.

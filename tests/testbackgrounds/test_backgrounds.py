@@ -16,7 +16,7 @@ from pikepdf import Pdf, PdfImage
 
 from compare_pdf import ComparePDF, ShowDiffsStyle # type: ignore
 from cewe2pdf import convertMcf # type: ignore
-from pageSelection import PageSelection # type: ignore
+from conversion.pageSelection import PageSelection # type: ignore
 
 from testutils import getLatestResultFile, getOutFileBasename
 

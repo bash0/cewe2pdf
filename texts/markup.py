@@ -12,7 +12,7 @@ from fonts.manager import getAvailableFont
 from fonts.line_scales import LineScales
 from reportlab.lib.fonts import tt2ps
 from fonts.character_support import (checkCharacterSupport,resolveCharacterFontOverride,supportsCharacter,)
-from conversionState import ConversionState
+from conversion.conversionState import ConversionState
 
 _WEB_ADDRESS = re.compile(r'https?://[^\s<]+', re.IGNORECASE)
 # ReportLab's zero-size spans have invalid leading.  0.01 pt is below any

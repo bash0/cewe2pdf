@@ -14,10 +14,10 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from testutils import configureTestImportPaths
 configureTestImportPaths(__file__)
 
-from ceweInfo import PdfProductStyle
-from conversionState import ConversionState
-from pageElements import _warnIfAreaOrderDiffers, processElements
-from pageTypes import PageProcessingType
+from conversion.ceweInfo import PdfProductStyle
+from conversion.conversionState import ConversionState
+from conversion.pageElements import _warnIfAreaOrderDiffers, processElements
+from conversion.pageTypes import PageProcessingType
 
 
 def pageWithZpositions(values):
@@ -63,7 +63,7 @@ def test_odd_page_warns_and_keeps_xml_drawing_order(style, caplog):
     book.append(source)
     oddPage = ElementTree.SubElement(book, 'page', pagenr='3', type='normalpage')
     before = ElementTree.tostring(book)
-    with caplog.at_level(logging.WARNING), patch('pageElements.processAreaClipartTag') as draw:
+    with caplog.at_level(logging.WARNING), patch('conversion.pageElements.processAreaClipartTag') as draw:
         processElements({}, book, '', style, '', True, oddPage, 3,
             PageProcessingType.RegularPage, Mock(), 100, 100, False,
             SimpleNamespace(mcf_to_reportlab=1), ConversionState(), Mock(),

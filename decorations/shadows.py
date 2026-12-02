@@ -10,8 +10,8 @@ from reportlab.lib.utils import ImageReader
 from reportlab.platypus import Table
 
 from infrastructure.configUtils import getConfigurationBool
-from conversionState import ConversionState
-from renderContext import RenderContext
+from conversion.conversionState import ConversionState
+from conversion.renderContext import RenderContext
 
 def findShadowBottomLeft(frameBottomLeft, angle, distance, swidth):
     """Return the lower-left corner of a legacy rectangular shadow."""

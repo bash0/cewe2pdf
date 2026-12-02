@@ -16,6 +16,7 @@ from reportlab.lib import fonts as reportlabFonts
 from reportlab.pdfbase import pdfmetrics
 from reportlab.lib.utils import ImageReader
 
+from conversion.renderContext import RenderContext
 from .layouts import CalendarCellLayout, CalendarLayouts
 from .entries import (CalendarEntries, calendarEventsForYear,
                       personalCalendarEventsForYear,
@@ -23,7 +24,6 @@ from .entries import (CalendarEntries, calendarEventsForYear,
 from .names import CalendarNames, calendarNamesForLocale
 from .schemas import CalendarCellStyle, CalendarSchemas, colourFromHex
 from fonts.manager import getAvailableFont
-from renderContext import RenderContext
 
 
 # CEWE's calendar-layout resource describes font sizes in the editor's

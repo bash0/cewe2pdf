@@ -15,10 +15,10 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from testutils import configureTestImportPaths
 configureTestImportPaths(__file__)
 
-from ceweInfo import ProductInfo, PdfProductStyle
-from cewePageResolver import resolvePages
-from pageSelection import PageSelection, parse_page_selection
-from pageTypes import PageProcessingType
+from conversion.ceweInfo import ProductInfo, PdfProductStyle
+from conversion.cewePageResolver import resolvePages
+from conversion.pageSelection import PageSelection, parse_page_selection
+from conversion.pageTypes import PageProcessingType
 
 
 def _testFotobook():

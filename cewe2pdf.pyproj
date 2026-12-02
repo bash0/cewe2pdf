@@ -409,8 +409,11 @@
     <Content Include="utilities\mcfxextract\README.md" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="albumConversionSession.py" />
-    <Compile Include="backgrounds.py" />
+    <Compile Include="conversion\__init__.py" />
+    <Compile Include="conversion\albumConversionSession.py" />
+    <Compile Include="backgrounds\rendering.py" />
+    <Compile Include="backgrounds\colouring.py" />
+    <Compile Include="backgrounds\__init__.py" />
     <Compile Include="calendars\areas.py" />
     <Compile Include="calendars\entries.py" />
     <Compile Include="calendars\layouts.py" />
@@ -418,25 +421,25 @@
     <Compile Include="calendars\schemas.py" />
     <Compile Include="calendars\substitutions.py" />
     <Compile Include="calendars\__init__.py" />
-    <Compile Include="ceweInfo.py">
+    <Compile Include="conversion\ceweInfo.py">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="cewePageResolver.py" />
+    <Compile Include="conversion\cewePageResolver.py" />
     <Compile Include="clipart\areas.py" />
     <Compile Include="clipart\catalog.py" />
     <Compile Include="clipart\clpfile.py" />
     <Compile Include="clipart\__init__.py" />
-    <Compile Include="colorFrame.py" />
+    <Compile Include="decorations\colorFrame.py" />
     <Compile Include="conftest.py" />
-    <Compile Include="conversionSetup.py" />
-    <Compile Include="conversionState.py" />
+    <Compile Include="conversion\conversionSetup.py" />
+    <Compile Include="conversion\conversionState.py" />
     <Compile Include="decorations\borders.py" />
     <Compile Include="decorations\corners.py" />
     <Compile Include="decorations\passepartout.py" />
     <Compile Include="decorations\shadows.py" />
     <Compile Include="decorations\__init__.py" />
     <Compile Include="cewe2pdf.py" />
-    <Compile Include="colorUtils.py" />
+    <Compile Include="decorations\colorUtils.py" />
     <Compile Include="tests\compare-pdf\compare_pdf\pdf_structure_comparator.py" />
     <Compile Include="tests\testClipartColorReplacement\test_transparentColours.py" />
     <Compile Include="tests\testColourBackgrounds\test_colourBackgrounds.py" />
@@ -458,11 +461,11 @@
     <Compile Include="images\__init__.py" />
     <Compile Include="images\preparation.py" />
     <Compile Include="tests\testImageOperations\test_photoPreparation.py" />
-    <Compile Include="imageareas.py" />
-    <Compile Include="imageExtractor.py">
+    <Compile Include="images\areas.py" />
+    <Compile Include="images\extractor.py">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="imageUtils.py">
+    <Compile Include="images\utils.py">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="indexing\albumindex.py" />
@@ -479,11 +482,13 @@
     <Compile Include="infrastructure\mcfx_archive.py" />
     <Compile Include="utilities\mcfxextract\__init__.py" />
     <Compile Include="utilities\mcfxextract\mcfxextract.py" />
-    <Compile Include="pageElements.py" />
-    <Compile Include="pageNumbering.py" />
-    <Compile Include="pages.py" />
-    <Compile Include="pageTypes.py" />
-    <Compile Include="renderContext.py" />
+    <Compile Include="conversion\pageElements.py" />
+    <Compile Include="conversion\pageLabels.py" />
+    <Compile Include="conversion\pageSelection.py" />
+    <Compile Include="conversion\pageNumbering.py" />
+    <Compile Include="conversion\pages.py" />
+    <Compile Include="conversion\pageTypes.py" />
+    <Compile Include="conversion\renderContext.py" />
     <Compile Include="runAllTests.py" />
     <Compile Include="tests\compare-pdf\compare_pdf\compare_pdf.py" />
     <Compile Include="tests\compare-pdf\compare_pdf\__init__.py" />
@@ -559,8 +564,10 @@
     <Folder Include=".github\" />
     <Folder Include=".github\workflows\" />
     <Folder Include="assets\" />
+    <Folder Include="backgrounds\" />
     <Folder Include="calendars\" />
     <Folder Include="clipart\" />
+    <Folder Include="conversion\" />
     <Folder Include="decorations\" />
     <Folder Include="documents\" />
     <Folder Include="documents\history\" />

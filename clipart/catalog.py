@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from lxml import etree
 
-from ceweInfo import CeweInfo
+from conversion.ceweInfo import CeweInfo
 from .clpfile import ClpFile  # for clipart .CLP and .SVG files
 from infrastructure.extraLoggers import configlogger
 from infrastructure.pathutils import findFileInDirs

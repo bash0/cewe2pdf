@@ -18,12 +18,12 @@ from reportlab.platypus import Frame
 from lxml import etree
 
 from decorations.borders import processDecorationBorders
-from colorFrame import ColorFrame
-from conversionState import ConversionState
+from decorations.colorFrame import ColorFrame
+from conversion.conversionState import ConversionState
+from conversion.renderContext import RenderContext
 from fonts.manager import getAvailableFont
 from fonts.character_support import checkCharacterSupport
 from indexing.albumindex import AlbumIndex
-from renderContext import RenderContext
 from .markup import (AddAlbumTextWithFontOverrides, AppendItemTextInStyle, AppendSpanEnd, AppendSpanStart,
                      CollectFontInfo, CollectItemFontFamily, CreateParagraphStyle,
                      Dequote, GetUnscaledFontSize, IsBold, IsItalic, LeadingForExplicitLineHeight, createTextRunContext)

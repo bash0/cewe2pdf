@@ -10,9 +10,9 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Frame
 
 from decorations.shadows import processDecorationShadow
-from colorFrame import ColorFrame
-from conversionState import ConversionState
-from renderContext import RenderContext
+from decorations.colorFrame import ColorFrame
+from conversion.conversionState import ConversionState
+from conversion.renderContext import RenderContext
 from infrastructure.configUtils import getConfigurationBool
 
 
