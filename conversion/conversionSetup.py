@@ -18,7 +18,8 @@ from typing import Any
 
 from lxml import etree
 
-from ceweInfo import CeweInfo, ProductInfo, PdfProductStyle
+from conversion.ceweInfo import CeweInfo, ProductInfo, PdfProductStyle
+from conversion.conversionState import ConversionState
 from calendars.entries import CalendarEntries, loadCalendarEntries
 from calendars.names import CalendarNames, loadCalendarNames
 from calendars.layouts import (CalendarLayouts, applyCalendarLayoutSubstitutions,
@@ -28,7 +29,6 @@ from calendars.schemas import (CalendarSchemas, applyCalendarSchemaSubstitutions
 from clipart.catalog import readClipArtConfigXML
 from infrastructure.configUtils import (getConfigurationBool, getConfigurationFloat,
                                         getConfigurationInt)
-from conversionState import ConversionState
 from infrastructure.extraLoggers import mustsee
 from fonts.manager import findAndRegisterFonts
 from fonts.line_scales import LineScales
@@ -289,9 +289,11 @@ def prepareConversion(albumname, mcfxTmpDir, appDataDir, state: ConversionState,
     # cewe_folder.txt was the original one-value configuration mechanism. Do
     # not read it: its implicit precedence made configuration hard to reason
     # about. Warn once per distinct file so an existing user can migrate it.
+    # This module now lives in conversion/; the legacy program folder is still
+    # its parent, alongside cewe2pdf.py, rather than the package directory.
     legacyConfigPaths = {
         os.path.abspath(os.path.join(folder, 'cewe_folder.txt'))
-        for folder in (albumBaseFolder, os.path.curdir, os.path.dirname(os.path.realpath(__file__)))
+        for folder in (albumBaseFolder, os.path.curdir, str(Path(__file__).resolve().parent.parent))
     }
     for legacyConfigPath in legacyConfigPaths:
         if os.path.isfile(legacyConfigPath):

@@ -9,7 +9,7 @@ from lxml import etree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from conversionState import ConversionState
+from conversion.conversionState import ConversionState
 from texts.markup import CollectFontInfo
 
 

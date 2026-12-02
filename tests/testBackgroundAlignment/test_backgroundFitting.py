@@ -15,11 +15,11 @@ from testutils import configureTestImportPaths
 
 configureTestImportPaths(__file__)
 
-from ceweInfo import PdfProductStyle
-from conversionState import ConversionState
-from pageTypes import PageProcessingType
-from pages import parseInputPage
-from renderContext import RenderContext
+from conversion.ceweInfo import PdfProductStyle
+from conversion.conversionState import ConversionState
+from conversion.pageTypes import PageProcessingType
+from conversion.pages import parseInputPage
+from conversion.renderContext import RenderContext
 
 
 class BackgroundCanvas:

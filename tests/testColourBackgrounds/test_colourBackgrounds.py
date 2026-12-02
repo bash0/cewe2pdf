@@ -23,10 +23,10 @@ from backgrounds.colouring import getBackgroundRecolouring, recolourBackground
 from backgrounds.rendering import processBackground
 from compare_pdf import ComparePDF, ShowDiffsStyle
 from cewe2pdf import convertMcf
-from ceweInfo import PdfProductStyle
-from conversionState import ConversionState
-from pageTypes import PageProcessingType
-from renderContext import RenderContext
+from conversion.ceweInfo import PdfProductStyle
+from conversion.conversionState import ConversionState
+from conversion.pageTypes import PageProcessingType
+from conversion.renderContext import RenderContext
 from testutils import getLatestResultFile
 
 

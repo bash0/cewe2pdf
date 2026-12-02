@@ -5,8 +5,8 @@ from math import floor
 import reportlab.lib.colors
 from reportlab.platypus import Table
 
+from conversion.renderContext import RenderContext
 from .corners import buildCornerPath, hasImplementedCorners
-from renderContext import RenderContext
 
 
 def processDecorationBorders(decoration, areaHeight, areaWidth, pdf,

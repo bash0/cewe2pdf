@@ -174,7 +174,7 @@ does not justify new vertical-padding behaviour.
 
 `pagenumbering/outline/@width` is not read. Normal page-number font, colour,
 background, positioning, number format and text substitution are read by
-[`PageNumberingInfo` and `addPageNumber`](../../pageNumbering.py). Using
+[`PageNumberingInfo` and `addPageNumber`](../../conversion/pageNumbering.py). Using
 `TextEffectsParagraph` does not itself supply an outline: its paragraph style
 is never assigned a page-number outline.
 
@@ -219,7 +219,7 @@ fixtures contain `area[@areatype='spinelogoarea']` with a placeholder
 `clipart designElementId="0"`. The area dispatcher only sends `clipartarea`
 objects to the clip-art renderer, which itself skips design ID zero. There is
 no special CEWE spine-logo drawing path. See
-[`processElements`](../../pageElements.py) and
+[`processElements`](../../conversion/pageElements.py) and
 [`processAreaClipartTag`](../../clipart/areas.py).
 
 **Intentional omission:** CEWE's spine branding is deliberately not implemented.
@@ -235,7 +235,7 @@ does not currently demonstrate a fixture failure. A probe changing only two
 overlapping images' numeric z-values left the output unchanged; reversing their
 XML order changed the visible top image.
 
-[`processElements`](../../pageElements.py) now checks this convention after resolving
+[`processElements`](../../conversion/pageElements.py) now checks this convention after resolving
 the source MCF page. It warns at the first decrease in each rendering pass,
 identifying the output page, source `pagenr`, area index and adjacent known
 z-values. Equal values are allowed. Missing, nonnumeric or nonfinite values are

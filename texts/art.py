@@ -8,8 +8,8 @@ from reportlab.pdfbase import pdfmetrics
 
 from decorations.borders import processDecorationBorders
 from fonts.manager import getMissingFontSubstitute
-from conversionState import ConversionState
-from renderContext import RenderContext
+from conversion.conversionState import ConversionState
+from conversion.renderContext import RenderContext
 from .spacing import getLetterSpacing
 from .backgrounds import drawTextArtBackground
 from .shadows import drawTextArtShadow

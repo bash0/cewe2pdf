@@ -23,7 +23,7 @@ from calendars.areas import (_calendarHolidayEmphasis, _calendarWeekNumberSuffix
 from calendars.entries import (CalendarEvent, personalCalendarEventsForYear,
                                resolveCalendarEventImage)
 from calendars.layouts import CalendarCellLayout
-from conversionState import ConversionState
+from conversion.conversionState import ConversionState
 from calendars.layouts import (applyCalendarLayoutSubstitutions,
                                loadCalendarLayouts)
 from calendars.entries import calendarEventsForYear, loadCalendarEntries

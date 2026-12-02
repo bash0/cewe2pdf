@@ -14,13 +14,13 @@ from reportlab.lib.units import mm
 from reportlab.pdfgen.canvas import Canvas
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from albumConversionSession import cleanUpTemporaryFiles
-from ceweInfo import PdfProductStyle
-from conversionState import ConversionState
+from conversion.albumConversionSession import cleanUpTemporaryFiles
+from conversion.ceweInfo import PdfProductStyle
+from conversion.conversionState import ConversionState
 from images import preparation
-from pageElements import processElements
-from pageTypes import PageProcessingType
-from renderContext import RenderContext
+from conversion.pageElements import processElements
+from conversion.pageTypes import PageProcessingType
+from conversion.renderContext import RenderContext
 
 
 def _photo_page(directory):

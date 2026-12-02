@@ -11,13 +11,13 @@ from reportlab.lib.utils import ImageReader
 import cairosvg
 from clipart.catalog import getClipConfig, loadClipart
 from clipart.areas import hasEnabledShadow, insertClipartFile
-from conversionState import ConversionState
+from conversion.conversionState import ConversionState
+from conversion.renderContext import RenderContext
 from decorations.corners import CornerShape, applyCornerMask, getCornersInfo
 from decorations.passepartout import Passepartout
 from images.utils import autorot, getMapUrlFromExif
 from images.preparation import PhotoPreparationBatch, PhotoRequest, applyOpacity, cropAndResize
 from infrastructure.configUtils import getConfigurationBool, getConfigurationInt
-from renderContext import RenderContext
 
 
 def _getDecorationOpacity(area):

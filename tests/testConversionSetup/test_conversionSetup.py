@@ -12,8 +12,8 @@ from unittest.mock import patch
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from conversionSetup import prepareConversion
-from conversionState import ConversionState
+from conversion.conversionSetup import prepareConversion
+from conversion.conversionState import ConversionState
 from infrastructure.extraLoggers import configlogger
 from fonts.manager import getMissingFontSubstitute, loadMissingFontSubstitutions
 
@@ -35,7 +35,7 @@ def test_prepareConversionWithoutCeweConfiguration():
             # The temporary folder contains neither configuration format.
             # Changing cwd prevents the repository sample INI participating.
             os.chdir(temporaryPath)
-            with patch('conversionSetup.findAndRegisterFonts', return_value={}):
+            with patch('conversion.conversionSetup.findAndRegisterFonts', return_value={}):
                 setup = prepareConversion(str(albumMcf), None, None, ConversionState())
         finally:
             os.chdir(originalCwd)
@@ -64,7 +64,7 @@ def test_pdfMetadataComesFromDedicatedIniSection():
         originalCwd = Path.cwd()
         try:
             os.chdir(temporaryPath)
-            with patch('conversionSetup.findAndRegisterFonts', return_value={}):
+            with patch('conversion.conversionSetup.findAndRegisterFonts', return_value={}):
                 setup = prepareConversion(str(albumMcf), None, None, ConversionState())
         finally:
             os.chdir(originalCwd)
@@ -84,11 +84,11 @@ def test_albumSetupDoesNotLoadCalendarResources():
         originalCwd = Path.cwd()
         try:
             os.chdir(temporaryPath)
-            with patch('conversionSetup.findAndRegisterFonts', return_value={}), \
-                    patch('conversionSetup.loadCalendarSchemas') as schemas, \
-                    patch('conversionSetup.loadCalendarLayouts') as layouts, \
-                    patch('conversionSetup.loadCalendarEntries') as entries, \
-                    patch('conversionSetup.loadCalendarNames') as names:
+            with patch('conversion.conversionSetup.findAndRegisterFonts', return_value={}), \
+                    patch('conversion.conversionSetup.loadCalendarSchemas') as schemas, \
+                    patch('conversion.conversionSetup.loadCalendarLayouts') as layouts, \
+                    patch('conversion.conversionSetup.loadCalendarEntries') as entries, \
+                    patch('conversion.conversionSetup.loadCalendarNames') as names:
                 prepareConversion(str(albumMcf), None, None, ConversionState())
         finally:
             os.chdir(originalCwd)
@@ -110,8 +110,8 @@ def test_automaticWindowsSetupEnablesSystemFontsWithoutCewe():
         originalCwd = Path.cwd()
         try:
             os.chdir(temporaryPath)
-            with patch('conversionSetup.findInstalledCeweFolder', return_value=None), \
-                    patch('conversionSetup.findAndRegisterFonts', return_value={}):
+            with patch('conversion.conversionSetup.findInstalledCeweFolder', return_value=None), \
+                    patch('conversion.conversionSetup.findAndRegisterFonts', return_value={}):
                 setup = prepareConversion(
                     str(albumMcf), None, None, ConversionState(), automaticWindows=True)
         finally:
@@ -134,8 +134,8 @@ def test_automaticWindowsSetupIgnoresInvalidConfiguredCeweFolder():
         originalCwd = Path.cwd()
         try:
             os.chdir(temporaryPath)
-            with patch('conversionSetup.findInstalledCeweFolder', return_value=None) as discover, \
-                    patch('conversionSetup.findAndRegisterFonts', return_value={}):
+            with patch('conversion.conversionSetup.findInstalledCeweFolder', return_value=None) as discover, \
+                    patch('conversion.conversionSetup.findAndRegisterFonts', return_value={}):
                 setup = prepareConversion(
                     str(albumMcf), None, None, ConversionState(), automaticWindows=True)
         finally:
@@ -158,8 +158,8 @@ def test_legacyCeweFolderFileIsIgnored():
         originalCwd = Path.cwd()
         try:
             os.chdir(temporaryPath)
-            with patch('conversionSetup.findAndRegisterFonts', return_value={}), \
-                    patch('conversionSetup.logging.warning') as warning:
+            with patch('conversion.conversionSetup.findAndRegisterFonts', return_value={}), \
+                    patch('conversion.conversionSetup.logging.warning') as warning:
                 setup = prepareConversion(str(albumMcf), None, None, ConversionState())
         finally:
             os.chdir(originalCwd)

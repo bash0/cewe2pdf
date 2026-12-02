@@ -4,12 +4,12 @@ import reportlab.lib.colors
 import reportlab.lib.enums
 import reportlab.lib.styles
 from reportlab.lib.styles import ParagraphStyle
-from ceweInfo import PdfProductStyle
+from conversion.ceweInfo import PdfProductStyle
+from conversion.conversionState import ConversionState
+from conversion.renderContext import RenderContext
 from decorations.colorFrame import ColorFrame
 from decorations.colorUtils import ReorderColorBytesMcf2Rl
-from conversionState import ConversionState
 from fonts.manager import getAvailableFont
-from renderContext import RenderContext
 from texts.outlines import TextEffectsParagraph
 
 mcf2rl = reportlab.lib.pagesizes.mm/10 # == 72/254, converts from mcf (unit=0.1mm) to reportlab (unit=inch/72)

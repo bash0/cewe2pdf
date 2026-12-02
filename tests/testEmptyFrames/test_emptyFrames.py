@@ -15,11 +15,11 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from testutils import configureTestImportPaths
 configureTestImportPaths(__file__)
 
-from ceweInfo import PdfProductStyle
-from conversionState import ConversionState
+from conversion.ceweInfo import PdfProductStyle
+from conversion.conversionState import ConversionState
 from images.areas import processAreaImageTag
-from pageTypes import PageProcessingType
-from renderContext import RenderContext
+from conversion.pageTypes import PageProcessingType
+from conversion.renderContext import RenderContext
 
 
 @pytest.fixture

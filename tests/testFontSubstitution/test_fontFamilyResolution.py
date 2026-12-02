@@ -17,7 +17,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from testutils import configureTestImportPaths
 configureTestImportPaths(__file__)
 
-from conversionState import ConversionState
+from conversion.conversionState import ConversionState
 from fonts.manager import getAvailableFont, registerFontFamilies
 
 

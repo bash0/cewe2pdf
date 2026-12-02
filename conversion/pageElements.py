@@ -15,14 +15,14 @@ from calendars.entries import CalendarEntries
 from calendars.names import CalendarNames
 from calendars.layouts import CalendarLayouts
 from calendars.schemas import CalendarSchemas
-from ceweInfo import ProductInfo
-from cewePageResolver import getPageElementForPageNumber
+from conversion.ceweInfo import ProductInfo
+from conversion.cewePageResolver import getPageElementForPageNumber
+from conversion.conversionState import ConversionState
+from conversion.pageTypes import PageProcessingType
+from conversion.renderContext import RenderContext
 from clipart.areas import processAreaClipartTag
-from conversionState import ConversionState
 from infrastructure.extraLoggers import page_rendering
 from images.areas import preparePagePhotos, processAreaImageTag
-from pageTypes import PageProcessingType
-from renderContext import RenderContext
 from decorations.borders import processDecorationBorders
 from decorations.shadows import processDecorationShadow
 from texts.areas import processAreaTextTag

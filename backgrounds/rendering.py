@@ -11,13 +11,13 @@ import PIL
 from reportlab.lib.utils import ImageReader
 
 from backgrounds.colouring import getBackgroundRecolouring, recolourBackground
-from ceweInfo import ProductInfo
+from conversion.ceweInfo import ProductInfo
+from conversion.conversionState import ConversionState
+from conversion.pageTypes import PageProcessingType
+from conversion.renderContext import RenderContext
 from infrastructure.configUtils import getConfigurationBool
 from infrastructure.extraLoggers import page_rendering
-from conversionState import ConversionState
 from infrastructure.pathutils import findFileInDirs
-from pageTypes import PageProcessingType
-from renderContext import RenderContext
 
 
 def processBackground(backgroundTags, state: ConversionState, backgroundLocations,

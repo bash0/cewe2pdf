@@ -23,8 +23,8 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.platypus import Flowable
 
+from conversion.conversionState import ConversionState
 from .markup import CollectFontInfo, IsBold, IsItalic, IsUnderline
-from conversionState import ConversionState
 
 
 @dataclass(frozen=True)

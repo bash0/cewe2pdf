@@ -20,7 +20,7 @@ import reportlab.lib.enums
 from lxml import etree
 from reportlab.lib.styles import ParagraphStyle
 
-from conversionState import ConversionState
+from conversion.conversionState import ConversionState
 from .markup import (AddAlbumText, AppendItemTextInStyle, AppendSpanEnd, AppendSpanStart,
                      CollectFontInfo)
 from .outlines import TextEffectsParagraph

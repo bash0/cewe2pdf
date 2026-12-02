@@ -4,8 +4,8 @@
 import configparser
 import logging
 
-from conversionState import ConversionState
-from conversionSetup import loadMissingCharacterRules
+from conversion.conversionState import ConversionState
+from conversion.conversionSetup import loadMissingCharacterRules
 
 
 def _loadRules(iniText):

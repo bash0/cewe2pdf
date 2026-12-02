@@ -15,12 +15,12 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from testutils import configureTestImportPaths
 configureTestImportPaths(__file__)
 
-from conversionState import ConversionState
+from conversion.conversionState import ConversionState
 from decorations.passepartout import Passepartout
 from images.areas import processAreaImageTag
-from ceweInfo import PdfProductStyle
-from pageTypes import PageProcessingType
-from renderContext import RenderContext
+from conversion.ceweInfo import PdfProductStyle
+from conversion.pageTypes import PageProcessingType
+from conversion.renderContext import RenderContext
 
 
 def test_composite_preserves_holes_photo_offset_and_partial_alpha():

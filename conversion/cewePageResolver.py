@@ -11,9 +11,9 @@ import logging
 from math import floor
 from typing import Any, Iterator
 
-from ceweInfo import ProductInfo, PdfProductStyle
-from pageSelection import PageSelection
-from pageTypes import PageProcessingType
+from conversion.ceweInfo import ProductInfo, PdfProductStyle
+from conversion.pageSelection import PageSelection
+from conversion.pageTypes import PageProcessingType
 
 
 @dataclass(frozen=True)
