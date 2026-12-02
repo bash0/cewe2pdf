@@ -10,7 +10,6 @@ import logging
 from math import floor, isfinite
 
 from indexing.albumindex import AlbumIndex
-from decorations.borders import processDecorationBorders
 from calendars.areas import processCalendarArea
 from calendars.entries import CalendarEntries
 from calendars.names import CalendarNames
@@ -21,9 +20,10 @@ from cewePageResolver import getPageElementForPageNumber
 from clipart.areas import processAreaClipartTag
 from conversionState import ConversionState
 from infrastructure.extraLoggers import page_rendering
-from imageareas import processAreaImageTag
+from imageareas import preparePagePhotos, processAreaImageTag
 from pageTypes import PageProcessingType
 from renderContext import RenderContext
+from decorations.borders import processDecorationBorders
 from decorations.shadows import processDecorationShadow
 from texts.areas import processAreaTextTag
 
@@ -51,6 +51,22 @@ def _warnIfAreaOrderDiffers(page, pageNumber):
                 f'({zposition:g} after {previousZposition:g}); keeping XML drawing order.')
             return
         previousZposition = zposition
+
+
+def _visibleAreas(page, oddpage, productstyle, pagetype, pageW):
+    """Share the existing side-of-spread filter with photo look-ahead."""
+    for area in page.findall('area'):
+        left = float(area.find('position').get('left').replace(',', '.'))
+        if (oddpage and ProductInfo.isAlbumSingleSide(productstyle)
+                and (pagetype != PageProcessingType.FrontInsideCoverBackground
+                    or len(area.findall('imagebackground')) == 0)):
+            left -= pageW
+        if (ProductInfo.isAlbumSingleSide(productstyle)
+                and pagetype in [PageProcessingType.RegularPage, PageProcessingType.Cover]):
+            width = float(area.find('position').get('width').replace(',', '.'))
+            if (oddpage and (left + width) < 0) or (not oddpage and left > pageW):
+                continue
+        yield area, left
 
 
 def processElements(additional_fonts, fotobook, imagedir,
@@ -89,66 +105,57 @@ def processElements(additional_fonts, fotobook, imagedir,
         page_rendering.debug('Page %d: drawing closing content from CEWE pagenr %s.',
                       pageNumber, page.get('pagenr'))
 
-    for area in page.findall('area'):
-        areaPos = area.find('position')
-        areaLeft = float(areaPos.get('left').replace(',', '.'))
-        if (pagetype != PageProcessingType.FrontInsideCoverBackground
-                or len(area.findall('imagebackground')) == 0):
-            if oddpage and ProductInfo.isAlbumSingleSide(productstyle):
-                # Shift double-page content from the other page.
-                areaLeft -= pageW
-        areaTop = float(areaPos.get('top').replace(',', '.'))
-        areaWidth = float(areaPos.get('width').replace(',', '.'))
-        areaHeight = float(areaPos.get('height').replace(',', '.'))
-        areaRot = float(areaPos.get('rotation'))
+    visibleAreas = list(_visibleAreas(page, oddpage, productstyle, pagetype, pageW))
+    with preparePagePhotos((area for area, _ in visibleAreas), imagedir, mcfBaseFolder, context, state) as photos:
+        for area, areaLeft in visibleAreas:
+            areaPos = area.find('position')
+            areaTop = float(areaPos.get('top').replace(',', '.'))
+            areaWidth = float(areaPos.get('width').replace(',', '.'))
+            areaHeight = float(areaPos.get('height').replace(',', '.'))
+            areaRot = float(areaPos.get('rotation'))
 
-        # Skip an image which is wholly outside this side of a single-page
-        # album spread.
-        if (ProductInfo.isAlbumSingleSide(productstyle)
-                and pagetype in [PageProcessingType.RegularPage,
-                                 PageProcessingType.Cover]):
-            if oddpage and (areaLeft + areaWidth) < 0:
-                continue
-            if not oddpage and areaLeft > pageW:
-                continue
+            # Translate to the area's centre so ReportLab rotation has the same
+            # origin as the Album Editor.
+            cx = areaLeft + 0.5 * areaWidth
+            cy = pageH - (areaTop + 0.5 * areaHeight)
+            transCx = context.mcf_to_reportlab * cx
+            transCy = context.mcf_to_reportlab * cy
 
-        # Translate to the area's centre so ReportLab rotation has the same
-        # origin as the Album Editor.
-        cx = areaLeft + 0.5 * areaWidth
-        cy = pageH - (areaTop + 0.5 * areaHeight)
-        transCx = context.mcf_to_reportlab * cx
-        transCy = context.mcf_to_reportlab * cy
+            for imageTag in area.findall('imagebackground') + area.findall('image'):
+                preparedPhoto = photos.take(imageTag)
+                try:
+                    processAreaImageTag(
+                        imageTag, area, areaHeight, areaRot, areaWidth, imagedir,
+                        productstyle, mcfBaseFolder, pagetype, pdf, pageW, transCx,
+                        transCy, context, state, processDecorationShadow,
+                        processDecorationBorders, preparedPhoto=preparedPhoto)
+                finally:
+                    if preparedPhoto is not None:
+                        preparedPhoto.close()
 
-        for imageTag in area.findall('imagebackground') + area.findall('image'):
-            processAreaImageTag(
-                imageTag, area, areaHeight, areaRot, areaWidth, imagedir,
-                productstyle, mcfBaseFolder, pagetype, pdf, pageW, transCx,
-                transCy, context, state, processDecorationShadow,
-                processDecorationBorders)
+            for textTag in area.findall('text'):
+                processAreaTextTag(
+                    textTag, additional_fonts, area, areaWidth, areaHeight,
+                    areaRot, pdf, transCx, transCy, pageNumber, context, state,
+                    albumIndex)
 
-        for textTag in area.findall('text'):
-            processAreaTextTag(
-                textTag, additional_fonts, area, areaWidth, areaHeight,
-                areaRot, pdf, transCx, transCy, pageNumber, context, state,
-                albumIndex)
+            for calendarArea in area.findall('calendararea'):
+                processCalendarArea(calendarArea, fotobook, pageNumber, area,
+                                    pageH, pdf, context, calendarSchemas,
+                                    calendarLayouts, calendarEntries,
+                                    calendarNames,
+                                    calendarEventImageFolders,
+                                    additional_fonts, state)
 
-        for calendarArea in area.findall('calendararea'):
-            processCalendarArea(calendarArea, fotobook, pageNumber, area,
-                                pageH, pdf, context, calendarSchemas,
-                                calendarLayouts, calendarEntries,
-                                calendarNames,
-                                calendarEventImageFolders,
-                                additional_fonts, state)
-
-        # A clipartarea has both designElementIDs and clipart elements.  The
-        # latter contains the actual renderable clip art.
-        if area.get('areatype') == 'clipartarea':
-            decoration = area.find('decoration')
-            for clipartElement in area.findall('clipart'):
-                processAreaClipartTag(
-                    clipartElement, areaHeight, areaRot, areaWidth, pdf,
-                    transCx, transCy, decoration, context, state,
-                    processDecorationShadow,
-                    lambda decoration, height, width, canvas:
-                    processDecorationBorders(decoration, height, width,
-                                             canvas, context))
+            # A clipartarea has both designElementIDs and clipart elements.  The
+            # latter contains the actual renderable clip art.
+            if area.get('areatype') == 'clipartarea':
+                decoration = area.find('decoration')
+                for clipartElement in area.findall('clipart'):
+                    processAreaClipartTag(
+                        clipartElement, areaHeight, areaRot, areaWidth, pdf,
+                        transCx, transCy, decoration, context, state,
+                        processDecorationShadow,
+                        lambda decoration, height, width, canvas:
+                        processDecorationBorders(decoration, height, width,
+                                                 canvas, context))
