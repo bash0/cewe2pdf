@@ -15,7 +15,7 @@ configureTestImportPaths(__file__)
 
 from ceweInfo import PdfProductStyle
 from conversionState import ConversionState
-from imageareas import processAreaImageTag
+from images.areas import processAreaImageTag
 from pageTypes import PageProcessingType
 from renderContext import RenderContext
 

@@ -8,7 +8,7 @@ configuration and resource arguments.
 from dataclasses import dataclass
 from typing import Any
 
-from imageUtils import DEFAULT_GEO_LINK_URL_TEMPLATE
+from images.utils import DEFAULT_GEO_LINK_URL_TEMPLATE
 
 
 @dataclass

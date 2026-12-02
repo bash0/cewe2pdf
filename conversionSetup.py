@@ -34,7 +34,7 @@ from fonts.manager import findAndRegisterFonts
 from fonts.line_scales import LineScales
 from mcfx import unpackMcfx
 from infrastructure.windowsIntegration import findInstalledCeweFolder
-from imageUtils import DEFAULT_GEO_LINK_URL_TEMPLATE
+from images.utils import DEFAULT_GEO_LINK_URL_TEMPLATE
 
 
 @dataclass

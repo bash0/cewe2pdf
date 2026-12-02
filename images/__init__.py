@@ -1,1 +1,1 @@
-"""Image preparation independent of PDF document state."""
+"""Image-area rendering, photo preparation, EXIF helpers and extraction."""

@@ -18,7 +18,7 @@ Prepare the [source environment](../README.md#install), then follow the
 
 The public entry point is `convertMcf(...)` in [cewe2pdf.py](../cewe2pdf.py).
 For an initial code reading, follow `albumConversionSession.py`, `conversionSetup.py`,
-`ceweInfo.py`, `cewePageResolver.py`, then `pages.py`, `backgrounds.py`, and `pageElements.py`.
+`ceweInfo.py`, `cewePageResolver.py`, then `pages.py`, `backgrounds/rendering.py`, and `pageElements.py`.
 
 ## Conversion model
 
@@ -34,7 +34,7 @@ flowchart TD
     Session --> Product[ProductInfo.pdfStyleFromMcf]
     Product --> Resolver[resolvePages]
     Resolver --> Page[pages.py]
-    Page --> Background[backgrounds.py]
+    Page --> Background[backgrounds/rendering.py]
     Page --> Areas[pageElements.py]
     Areas --> Specialists[images, texts, clip art, calendars and decorations]
     Specialists --> PDF[ReportLab PDF canvas]
@@ -103,14 +103,13 @@ The top level retains the conversion spine and cross-cutting modules. Specialist
 | --- | --- |
 | `calendars/` | Calendar area rendering; CEWE schemas/layouts; localised month, weekday, holiday, and personal-event data; layout substitutions. |
 | `texts/` | CEWE HTML-like text, markup, lists, tabs, spacing, outlines, and text art. |
-| `decorations/` | Borders, corners, passepartouts, and shadows used by image/text/clip-art areas. |
-| `images/` | Canvas-independent crop/resize helpers and bounded parallel photo preparation. |
+| `decorations/` | Borders, corners, passepartouts, shadows, shared CEWE colour decoding, and ReportLab colour frames. |
+| `images/` | Image-area rendering, EXIF/orientation helpers, MCFX image extraction, and bounded parallel photo preparation. |
 | `clipart/` | Clip-art catalogue lookup, area rendering, and CEWE `.clp` parsing. |
 | `fonts/` | Font discovery and registration, OTF handling, line-scale rules, Unicode character-support checks, missing-character handling, and optional alternative-font suggestions. |
 | `indexing/` | The optional cewe2pdf-only album index. |
 | `infrastructure/` | Configuration helpers, paths, version/build information, logging, and Windows Explorer integration. |
-| `imageareas.py`, `imageUtils.py`, `imageExtractor.py` | Image-area rendering, shared image helpers, and image extraction. Image rendering remains top-level because it is tightly coupled to page-area traversal. |
-| `colorUtils.py`, `colorFrame.py` | Shared CEWE colour decoding and colour-frame support. |
+| `backgrounds/` | Page-background rendering and CEWE hue/fading recolouring. |
 | `pageNumbering.py` | Optional page-number drawing. |
 
 Package `__init__.py` files deliberately contain no public façade. Import the specific module which provides the operation you need.
@@ -198,7 +197,7 @@ The GitHub workflow treats Python syntax/undefined-name flake8 findings as error
 
 ```bash
 python -m flake8 .
-python -m pylint --rcfile=.pylintrc *.py calendars clipart decorations fonts images indexing infrastructure texts
+python -m pylint --rcfile=.pylintrc *.py backgrounds calendars clipart decorations fonts images indexing infrastructure texts
 ```
 
 Use a local pylint suppression only when the parameter-rich rendering boundary is genuinely clearer than an artificial wrapper; explain the reason in a nearby comment.

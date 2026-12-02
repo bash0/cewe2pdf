@@ -17,7 +17,7 @@ configureTestImportPaths(__file__)
 
 from conversionState import ConversionState
 from decorations.passepartout import Passepartout
-from imageareas import processAreaImageTag
+from images.areas import processAreaImageTag
 from ceweInfo import PdfProductStyle
 from pageTypes import PageProcessingType
 from renderContext import RenderContext

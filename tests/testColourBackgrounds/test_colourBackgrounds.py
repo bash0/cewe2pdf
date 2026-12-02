@@ -19,8 +19,8 @@ from testutils import configureTestImportPaths
 
 configureTestImportPaths(__file__)
 
-from backgroundColouring import getBackgroundRecolouring, recolourBackground
-from backgrounds import processBackground
+from backgrounds.colouring import getBackgroundRecolouring, recolourBackground
+from backgrounds.rendering import processBackground
 from compare_pdf import ComparePDF, ShowDiffsStyle
 from cewe2pdf import convertMcf
 from ceweInfo import PdfProductStyle

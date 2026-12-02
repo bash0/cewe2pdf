@@ -18,7 +18,7 @@ from reportlab.platypus import Frame
 from lxml import etree
 
 from decorations.borders import processDecorationBorders
-from colorFrame import ColorFrame
+from decorations.colorFrame import ColorFrame
 from conversionState import ConversionState
 from fonts.manager import getAvailableFont
 from fonts.character_support import checkCharacterSupport

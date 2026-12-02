@@ -20,7 +20,7 @@ configureTestImportPaths(__file__)
 
 from compare_pdf import ComparePDF, ShowDiffsStyle
 from cewe2pdf import convertMcf
-from imageUtils import getMapUrlFromExif
+from images.utils import getMapUrlFromExif
 from testutils import getLatestResultFile
 
 

@@ -5,8 +5,8 @@ import reportlab.lib.enums
 import reportlab.lib.styles
 from reportlab.lib.styles import ParagraphStyle
 from ceweInfo import PdfProductStyle
-from colorFrame import ColorFrame
-from colorUtils import ReorderColorBytesMcf2Rl
+from decorations.colorFrame import ColorFrame
+from decorations.colorUtils import ReorderColorBytesMcf2Rl
 from conversionState import ConversionState
 from fonts.manager import getAvailableFont
 from renderContext import RenderContext

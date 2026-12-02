@@ -6,7 +6,7 @@ from typing import Callable
 # A failed page must be logged and the remainder of the album rendered.
 # pylint: disable=broad-exception-caught,too-many-arguments
 
-from backgrounds import processBackground
+from backgrounds.rendering import processBackground
 from conversionState import ConversionState
 from ceweInfo import ProductInfo
 from cewePageResolver import ResolvedPage, resolvePages

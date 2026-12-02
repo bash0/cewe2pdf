@@ -10,7 +10,7 @@ import logging
 import PIL
 from reportlab.lib.utils import ImageReader
 
-from backgroundColouring import getBackgroundRecolouring, recolourBackground
+from backgrounds.colouring import getBackgroundRecolouring, recolourBackground
 from ceweInfo import ProductInfo
 from infrastructure.configUtils import getConfigurationBool
 from infrastructure.extraLoggers import page_rendering

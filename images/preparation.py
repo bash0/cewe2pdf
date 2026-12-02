@@ -10,7 +10,7 @@ from typing import Any
 from PIL import Image
 
 from decorations.corners import CornersInfo, applyCornerMask
-from imageUtils import autorot
+from images.utils import autorot
 
 
 def cropAndResize(image, cutout, size, resolution, resampling):

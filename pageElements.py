@@ -20,7 +20,7 @@ from cewePageResolver import getPageElementForPageNumber
 from clipart.areas import processAreaClipartTag
 from conversionState import ConversionState
 from infrastructure.extraLoggers import page_rendering
-from imageareas import preparePagePhotos, processAreaImageTag
+from images.areas import preparePagePhotos, processAreaImageTag
 from pageTypes import PageProcessingType
 from renderContext import RenderContext
 from decorations.borders import processDecorationBorders

@@ -15,7 +15,7 @@ from pikepdf import Pdf
 
 from compare_pdf import ComparePDF, ShowDiffsStyle  # type: ignore
 from cewe2pdf import convertMcf  # type: ignore
-from imageareas import _applyDecorationAlpha, _getDecorationOpacity
+from images.areas import _applyDecorationAlpha, _getDecorationOpacity
 from testutils import getLatestResultFile
 
 

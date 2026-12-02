@@ -14,9 +14,9 @@ from clipart.areas import hasEnabledShadow, insertClipartFile
 from conversionState import ConversionState
 from decorations.corners import CornerShape, applyCornerMask, getCornersInfo
 from decorations.passepartout import Passepartout
-from imageUtils import autorot, getMapUrlFromExif
-from infrastructure.configUtils import getConfigurationBool, getConfigurationInt
+from images.utils import autorot, getMapUrlFromExif
 from images.preparation import PhotoPreparationBatch, PhotoRequest, applyOpacity, cropAndResize
+from infrastructure.configUtils import getConfigurationBool, getConfigurationInt
 from renderContext import RenderContext
 
 

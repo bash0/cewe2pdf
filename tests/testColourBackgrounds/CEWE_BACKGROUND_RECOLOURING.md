@@ -1,7 +1,7 @@
 # CEWE background recolouring: interpretation and evidence
 
 These notes describe the current empirical model used by
-[`backgroundColouring.py`](../../backgroundColouring.py). It was checked with
+[`backgrounds/colouring.py`](../../backgrounds/colouring.py). It was checked with
 the 485 texture and a controlled synthetic JPEG substituted for downloaded
 background 6480. It is not an official CEWE specification.
 
