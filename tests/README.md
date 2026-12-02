@@ -16,6 +16,8 @@ python -m pytest -rs
 
 This runs the complete suite and reports skipped tests with reasons.
 `python runAllTests.py` is the convenient stop-at-first-failure wrapper.
+The pytest configuration excludes `tests/temp`, which holds generated output
+and disposable experiments, sometimes including copies of other projects.
 
 Focused examples:
 

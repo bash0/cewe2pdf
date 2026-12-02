@@ -8,6 +8,8 @@ For working conventions, see [AGENTS.md](../AGENTS.md). For the reasons behind
 important implementation choices, see [project context](PROJECT_CONTEXT.md).
 The [unused MCF data audit](CodexAnalysis/MCF_DATA_AUDIT.md) distinguishes possible missing
 features from editor metadata, duplicate records and print-production settings.
+For measured performance findings and proposed preparation/placement boundaries,
+see [rendering optimisation research](RENDERING_OPTIMISATION.md).
 
 ## First steps
 
@@ -41,6 +43,15 @@ flowchart TD
 ```
 
 `AlbumConversionSession` is the lifetime boundary. It prepares the album, creates and saves the ReportLab canvas, owns temporary files and diagnostic counters, and cleans those resources up even when rendering fails. Do not add conversion-time mutable globals: one Python process may convert several albums.
+
+`pageElements.processElements` owns a page-scoped photo preparation batch.
+`images.preparation` crops, resizes and encodes eligible photos using a bounded
+thread pool (three threads by default; `photoPreparationThreads = 1` disables it).
+Only resolved values cross into jobs. The calling thread consumes results in
+paint order, performs shadows and PDF drawing, and closes each returned image.
+Leaving the batch cancels queued work, joins running jobs and closes unused
+results before session cleanup. Masks, SVGs, backgrounds and GPS-enabled photos
+retain the serial path. See [measurements and limits](RENDERING_OPTIMISATION.md).
 
 MCFX extraction is shared by conversion and the standalone
 [mcfxextract utility](../utilities/mcfxextract/README.md).
@@ -93,6 +104,7 @@ The top level retains the conversion spine and cross-cutting modules. Specialist
 | `calendars/` | Calendar area rendering; CEWE schemas/layouts; localised month, weekday, holiday, and personal-event data; layout substitutions. |
 | `texts/` | CEWE HTML-like text, markup, lists, tabs, spacing, outlines, and text art. |
 | `decorations/` | Borders, corners, passepartouts, and shadows used by image/text/clip-art areas. |
+| `images/` | Canvas-independent crop/resize helpers and bounded parallel photo preparation. |
 | `clipart/` | Clip-art catalogue lookup, area rendering, and CEWE `.clp` parsing. |
 | `fonts/` | Font discovery and registration, OTF handling, line-scale rules, Unicode character-support checks, missing-character handling, and optional alternative-font suggestions. |
 | `indexing/` | The optional cewe2pdf-only album index. |
@@ -186,7 +198,7 @@ The GitHub workflow treats Python syntax/undefined-name flake8 findings as error
 
 ```bash
 python -m flake8 .
-python -m pylint --rcfile=.pylintrc *.py calendars clipart decorations fonts indexing infrastructure texts
+python -m pylint --rcfile=.pylintrc *.py calendars clipart decorations fonts images indexing infrastructure texts
 ```
 
 Use a local pylint suppression only when the parameter-rich rendering boundary is genuinely clearer than an artificial wrapper; explain the reason in a nearby comment.

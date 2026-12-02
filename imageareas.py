@@ -5,7 +5,6 @@ import os
 import re
 import tempfile
 from io import BytesIO
-from math import sqrt
 
 import PIL
 from reportlab.lib.utils import ImageReader
@@ -13,10 +12,11 @@ import cairosvg
 from clipart.catalog import getClipConfig, loadClipart
 from clipart.areas import hasEnabledShadow, insertClipartFile
 from conversionState import ConversionState
-from decorations.corners import applyCornerMask, getCornersInfo
+from decorations.corners import CornerShape, applyCornerMask, getCornersInfo
 from decorations.passepartout import Passepartout
 from imageUtils import autorot, getMapUrlFromExif
-from infrastructure.configUtils import getConfigurationBool
+from infrastructure.configUtils import getConfigurationBool, getConfigurationInt
+from images.preparation import PhotoPreparationBatch, PhotoRequest, applyOpacity, cropAndResize
 from renderContext import RenderContext
 
 
@@ -42,14 +42,59 @@ def _applyDecorationAlpha(image, area):
     source image, a passepartout mask, or a corner mask by scaling rather
     than replacing its alpha channel.
     """
-    opacity = _getDecorationOpacity(area)
+    return applyOpacity(image, _getDecorationOpacity(area))
 
-    if opacity == 1:
-        return image
 
-    image = image.convert('RGBA')
-    image.putalpha(image.getchannel('A').point(lambda value: int(value * opacity)))
-    return image
+def _photoReader(image, context, state, preparedPhoto):
+    """Keep encoded JPEG/PNG content identical on both preparation paths."""
+    if preparedPhoto is not None:
+        # Passing the pre-encoding PIL image instead would change PDF compression.
+        return ImageReader(BytesIO(preparedPhoto.encoded))
+    temporaryImage = tempfile.NamedTemporaryFile()  # pylint: disable=consider-using-with
+    temporaryImage.close()  # PIL must reopen it on Windows.
+    state.temporary_files.append(temporaryImage.name)
+    if image.mode in ('RGBA', 'P'):
+        image.save(temporaryImage.name, 'PNG')
+    else:
+        image.save(temporaryImage.name, 'JPEG', quality=context.image_quality)
+    return ImageReader(temporaryImage.name)
+
+
+def preparePagePhotos(areas, imageDirectory, mcfBaseFolder, context, state):
+    """Resolve ordinary-photo requests serially; masks and GPS retain their path."""
+    areas = tuple(areas)
+    if not any(area.findall('image') for area in areas):
+        return PhotoPreparationBatch((), 1)
+    workers = (3 if context.default_config_section is None else getConfigurationInt(
+        context.default_config_section, 'photoPreparationThreads', '3', 1))
+    workers = min(workers, 4)
+
+    def requests():
+        for area in areas:
+            position = area.find('position')
+            for imageTag in area.findall('image'):
+                filename = imageTag.get('filename', '')
+                # Resource-backed masks, SVG and GPS handling are deliberately
+                # excluded from this first threaded path. GPS warning filters are
+                # process-wide in supported Python 3.12, so leave them serial.
+                if (context.geo_links_enabled or imageTag.get('passepartoutDesignElementId') is not None
+                        or not filename.lower().endswith(('.jpg', '.jpeg', '.png'))
+                        or _isSavedIndexImage(filename, state.output_file_name)):
+                    continue
+                path = os.path.join(mcfBaseFolder, imageDirectory, filename).replace('safecontainer:/', '')
+                if not os.path.isfile(path):
+                    continue  # The drawing path retains the usual missing-image warning.
+                corners = getCornersInfo(area)
+                if any(corner.shape == CornerShape.Unknown for corner in corners):
+                    continue  # Unknown-corner diagnostics stay in paint order.
+                cutout = imageTag.find('cutout')
+                yield imageTag, PhotoRequest(path,
+                    tuple(float(cutout.get(key).replace(',', '.')) for key in ('left', 'top', 'scale')),
+                    tuple(float(position.get(key).replace(',', '.')) for key in ('width', 'height')),
+                    context.image_resolution, context.image_resampling_filter,
+                    context.image_quality, corners, _getDecorationOpacity(area))
+
+    return PhotoPreparationBatch(requests(), workers)
 
 
 def _isSavedIndexImage(imageFileName, outputFileName):
@@ -144,7 +189,7 @@ def _drawEmptyImageFrame(imageTag, area, pdf, centre, context, state):
 def processAreaImageTag(imageTag, area, areaHeight, areaRot, areaWidth, imageDirectory,
                         productStyle, mcfBaseFolder, pageType, pdf, pageWidth,  # pylint: disable=unused-argument
                         transx, transy, context: RenderContext, state: ConversionState,
-                        drawShadow, drawBorders):
+                        drawShadow, drawBorders, preparedPhoto=None):
     """Crop, decorate and draw one CEWE image area."""
     if not imageTag.get('filename'):
         _drawEmptyImageFrame(imageTag, area, pdf, (transx, transy), context, state)
@@ -166,7 +211,9 @@ def processAreaImageTag(imageTag, area, areaHeight, areaRot, areaWidth, imageDir
         # rendering; the missing image is reported for ordinary photos too.
         logging.warning(f'Could not find image file {imagePath}; image omitted.')
         return
-    if imagePath.lower().endswith('.svg'):
+    if preparedPhoto is not None:
+        image = preparedPhoto.image
+    elif imagePath.lower().endswith('.svg'):
         with open(imagePath, 'rb') as svgFile:
             pngData = cairosvg.svg2png(bytestring=svgFile.read())
         image = PIL.Image.open(BytesIO(pngData))
@@ -188,7 +235,8 @@ def processAreaImageTag(imageTag, area, areaHeight, areaRot, areaWidth, imageDir
     # the output PDF. Decorations are applied to that final crop so masks,
     # corners, shadows and borders all describe the visible image rather than
     # the original photograph.
-    image = autorot(image)
+    if preparedPhoto is None:
+        image = autorot(image)
     imageLeft = float(imageTag.find('cutout').get('left').replace(',', '.'))
     imageTop = float(imageTag.find('cutout').get('top').replace(',', '.'))
     imageScale = float(imageTag.find('cutout').get('scale'))
@@ -219,45 +267,26 @@ def processAreaImageTag(imageTag, area, areaHeight, areaRot, areaWidth, imageDir
             imageCropWidth_mcfunit = fotoareaWidth * areaWidth
             imageCropHeight_mcfunit = fotoareaHeight * areaHeight
 
-    # Crop co-ordinates can lie outside the image. Pillow fills that area with
-    # black, which is acceptable for the exceptional passepartout case.
-    cropLeft = int(0.5 - imageLeft / imageScale + 0 * frameDeltaX_mcfunit / imageScale)
-    cropUpper = int(0.5 - imageTop / imageScale + 0 * frameDeltaY_mcfunit / imageScale)
-    cropRight = int(0.5 - imageLeft / imageScale + 0 * frameDeltaX_mcfunit / imageScale +
-                    imageCropWidth_mcfunit / imageScale)
-    cropLower = int(0.5 - imageTop / imageScale + 0 * frameDeltaY_mcfunit / imageScale +
-                    imageCropHeight_mcfunit / imageScale)
-    image = image.crop((cropLeft, cropUpper, cropRight, cropLower))
-
     # Retain the established page-type check, including its historical string
     # comparison, so this extraction does not change rendered output.
     if imageTag.tag == 'imagebackground' and pageType != 'cover':
         resolution = context.background_resolution
     else:
         resolution = context.image_resolution
-    newWidth = int(0.5 + imageCropWidth_mcfunit * resolution / 254.0)
-    newHeight = int(0.5 + imageCropHeight_mcfunit * resolution / 254.0)
-    factor = sqrt(newWidth * newHeight / float(image.size[0] * image.size[1]))
-    if factor <= 0.8:
-        image = image.resize((newWidth, newHeight), context.image_resampling_filter)
-    image.load()
-
-    if maskClipartFileName is not None:
-        maskClipart = loadClipart(maskClipartFileName, context.clipart_paths)
-        image = maskClipart.applyAsAlphaMaskToFoto(image, flipX, flipY)
-
     cornersInfo = getCornersInfo(area)
-    image = applyCornerMask(image, cornersInfo, imageCropWidth_mcfunit)
-    image = _applyDecorationAlpha(image, area)
+    if preparedPhoto is None:
+        # Pillow fills out-of-source crops with black, including the exceptional
+        # passepartout case. Mask geometry uses the fotoarea's crop dimensions.
+        image = cropAndResize(image, (imageLeft, imageTop, imageScale),
+            (imageCropWidth_mcfunit, imageCropHeight_mcfunit), resolution, context.image_resampling_filter)
+        image.load()
+        if maskClipartFileName is not None:
+            maskClipart = loadClipart(maskClipartFileName, context.clipart_paths)
+            image = maskClipart.applyAsAlphaMaskToFoto(image, flipX, flipY)
+        image = applyCornerMask(image, cornersInfo, imageCropWidth_mcfunit)
+        image = _applyDecorationAlpha(image, area)
 
-    # ConversionState owns the file lifetime; close the handle before PIL can
-    # reopen it on Windows rather than limiting its lifetime to a with block.
-    temporaryImage = tempfile.NamedTemporaryFile()  # pylint: disable=consider-using-with
-    temporaryImage.close()
-    if image.mode in ('RGBA', 'P'):
-        image.save(temporaryImage.name, "PNG")
-    else:
-        image.save(temporaryImage.name, "JPEG", quality=context.image_quality)
+    imageReader = _photoReader(image, context, state, preparedPhoto)
 
     logging.debug(f"image: {imageTag.get('filename')}")
     pdf.translate(imageTransx, transy)
@@ -280,7 +309,7 @@ def processAreaImageTag(imageTag, area, areaHeight, areaRot, areaWidth, imageDir
                 image, imageCropWidth_mcfunit, imageCropHeight_mcfunit,
                 areaRotation=areaRot)
 
-    pdf.drawImage(ImageReader(temporaryImage.name),
+    pdf.drawImage(imageReader,
                   mcf2rl * -0.5 * imageCropWidth_mcfunit,
                   mcf2rl * -0.5 * imageCropHeight_mcfunit,
                   width=mcf2rl * imageCropWidth_mcfunit,
@@ -312,5 +341,3 @@ def processAreaImageTag(imageTag, area, areaHeight, areaRot, areaWidth, imageDir
 
     pdf.rotate(areaRot)
     pdf.translate(-imageTransx, -transy)
-
-    state.temporary_files.append(temporaryImage.name)

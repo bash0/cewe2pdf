@@ -44,6 +44,7 @@
     <Content Include="cewe2pdf.spec" />
     <Content Include="clipart\CLP_FILE_FORMAT.md" />
     <Content Include="documents\DEVELOPER_GUIDE.md" />
+    <Content Include="documents\RENDERING_OPTIMISATION.md" />
     <Content Include="documents\history\mcf_feature_classification.md" />
     <Content Include="documents\TESTING_STRATEGY.md" />
     <Content Include="LICENSE" />
@@ -454,6 +455,9 @@
     <Compile Include="fonts\manager.py" />
     <Compile Include="fonts\otf.py" />
     <Compile Include="fonts\__init__.py" />
+    <Compile Include="images\__init__.py" />
+    <Compile Include="images\preparation.py" />
+    <Compile Include="tests\testImageOperations\test_photoPreparation.py" />
     <Compile Include="imageareas.py" />
     <Compile Include="imageExtractor.py">
       <SubType>Code</SubType>
@@ -561,6 +565,7 @@
     <Folder Include="documents\" />
     <Folder Include="documents\history\" />
     <Folder Include="fonts\" />
+    <Folder Include="images\" />
     <Folder Include="indexing\" />
     <Folder Include="infrastructure\" />
     <Folder Include="tests" />

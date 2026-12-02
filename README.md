@@ -24,6 +24,7 @@ more detail for users, contributors, and coding assistants.
 | Install, configure, and run the converter | [Installation](#install), [configuration](#configuration-files), and [usage](#using-the-program) in this README |
 | Understand supported features and products | [Feature implementations](#feature-implementations) and [acceptable products](#acceptable-products) |
 | Start development or understand the architecture | [Developer guide](documents/DEVELOPER_GUIDE.md) |
+| Investigate rendering performance and parallel image preparation | [Rendering optimisation research](documents/RENDERING_OPTIMISATION.md) |
 | Understand implementation decisions and CEWE conventions | [Project context](documents/PROJECT_CONTEXT.md) |
 | Investigate unused MCF data and possible missing features | [MCF data audit](documents/CodexAnalysis/MCF_DATA_AUDIT.md), and [field inventory](documents/CodexAnalysis/MCF_FIELD_INVENTORY.md) |
 | Give a coding assistant the project programming conventions | [Programming guidance](AGENTS.md) |
@@ -145,6 +146,10 @@ fontFamilies =
 # Defaults are 150 dpi; use 300 for higher-resolution photo output
 pdfImageResolution = 150
 pdfBackgroundResolution = 150
+
+# Prepare ordinary photos ahead of PDF drawing (default 3; supported range 1–4).
+# Use 1 for the serial path or when several converter processes share the machine.
+photoPreparationThreads = 3
 
 # Search shared operating-system font folders as well as CEWE and local fonts.
 # Disabled by default because system fonts vary between machines.
