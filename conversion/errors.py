@@ -26,3 +26,15 @@ class ConversionError(RuntimeError):
         super().__init__(message)
         self.failed_pages = tuple(failed_pages)
         self.output_file_name = output_file_name
+
+
+def raiseForPageFailures(failures, output_file_name=None):
+    """Use one incomplete-rendering contract for disk and in-memory output."""
+    if not failures:
+        return
+    numbers = ', '.join(str(number) for number in sorted({item.page_number for item in failures}))
+    output = (f'A best-effort PDF was saved to {output_file_name}; '
+        'it may contain missing or partially drawn pages.' if output_file_name else
+        'No complete PDF result was produced.')
+    raise ConversionError(f'Conversion incomplete: rendering failed on page(s) {numbers}. {output}',
+        failed_pages=failures, output_file_name=output_file_name)

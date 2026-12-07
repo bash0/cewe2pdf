@@ -5,25 +5,21 @@
 # one named object makes the ownership and cleanup boundary explicit.
 # pylint: disable=too-many-arguments,too-many-instance-attributes
 
-from functools import partial
 import gc
 import logging
 import os
 import sys
 
-import reportlab.lib.pagesizes
 from reportlab.pdfgen import canvas
 import pymupdf
 
-from indexing.albumindex import AlbumIndex
 from conversion.ceweInfo import ProductInfo, CeweInfo, PdfProductStyle
-from conversion.conversionSetup import prepareConversion
+from conversion.cleanup import cleanUpTemporaryFiles
 from conversion.conversionState import ConversionState
-from conversion.errors import ConversionError
-from conversion.pageSelection import PageSelection
-from conversion.pageNumbering import PageNumberingInfo
+from conversion.errors import ConversionError, raiseForPageFailures
+from conversion.pageSelection import PageSelection, getFinalContentPage, validatePageSelection
 from conversion.pageLabels import pageLabelDefinitions
-from conversion.pages import processPages
+from conversion.preparedRendering import PreparedAlbum
 from conversion.renderContext import RenderContext
 from infrastructure.extraLoggers import (
     ConversionMessageCounters, configlogger, mustsee, page_rendering)
@@ -59,6 +55,7 @@ class AlbumConversionSession:
         self.state = ConversionState()
         self.state.message_counters = ConversionMessageCounters()
         self.setup = None
+        self.prepared_album = None
 
     def __enter__(self):
         try:
@@ -90,7 +87,10 @@ class AlbumConversionSession:
 
         unpackedFolder = self.state.unpacked_folder
         try:
-            cleanUpTemporaryFiles(self.state.temporary_files, unpackedFolder)
+            if self.prepared_album is not None:
+                self.prepared_album.close()
+            else:
+                cleanUpTemporaryFiles(self.state.temporary_files, unpackedFolder)
         finally:
             self._closeAutomaticLog()
         return False
@@ -139,135 +139,57 @@ class AlbumConversionSession:
         self.automatic_log_handler = None
         self.automatic_loggers = []
 
-    def render(self, processElements):  # noqa: C901
-        """Prepare the album, render its pages, and save its primary PDF."""
-        self.setup = prepareConversion(
-            self.album_name, self.mcfx_tmp_dir, self.app_data_dir, self.state,
-            self.automatic_windows)
-        albumIndex = self._createAlbumIndex()
-
-        articleConfigElement = self.setup.fotobook.find('articleConfig')
-        if articleConfigElement is None:
-            raise ConversionError(
-                f'{self.album_name} is an old version. Open it in the album editor '
-                'and save before retrying the pdf conversion.')
-
-        pageSize, productStyle = self._getProductDetails()
-        pageCount = self._getPageCount(articleConfigElement, productStyle)
-        if not self._validatePageSelection(productStyle, pageCount):
-            return False
-        imageFolder = self.setup.fotobook.get('imagedir')
-        renderContext = RenderContext(
-            self.mcf_to_reportlab, self.setup.image_resolution, self.image_quality,
-            self.setup.background_resolution, self.pil_antialias,
-            self.setup.default_config_section, self.setup.clipart_files,
-            self.setup.clipart_paths, self.setup.passepartout_folders,
-            self.setup.line_scales, self.setup.geo_links_enabled,
-            self.setup.geo_link_hotspot_size_mm,
-            self.setup.geo_link_url_template)
-
-        pdf = canvas.Canvas(self.output_file_name, pagesize=pageSize)
-        pdf.setTitle(self.setup.pdf_title)
-        if self.setup.pdf_author:
-            pdf.setAuthor(self.setup.pdf_author)
-        pageNumberingInfo = self._createPageNumberingInfo(pdf)
-        processElementsForAlbum = partial(
-            processElements, state=self.state, albumIndex=albumIndex,
-            calendarSchemas=self.setup.calendar_schemas,
-            calendarLayouts=self.setup.calendar_layouts,
-            calendarEntries=self.setup.calendar_entries,
-            calendarNames=self.setup.calendar_names,
-            calendarEventImageFolders=self.setup.calendar_event_image_folders)
-
-        self._reportPartialPageSelection(productStyle, pageCount)
-        outputPageLabels = processPages(
-            self.setup.fotobook, self.setup.mcf_base_folder, imageFolder,
-            productStyle, pdf, pageCount, self.page_numbers,
-            self.setup.available_fonts, self.setup.background_locations, self.state,
-            renderContext, pageNumberingInfo, processElementsForAlbum)
-
-        try:
-            pdf.save()
-        except Exception as exception:  # pylint: disable=broad-exception-caught
-            raise ConversionError(
-                f'Could not save the output file {self.output_file_name}: {exception}',
-                failed_pages=self.state.failed_pages) from exception
-
-        if self.state.failed_pages:
-            failedNumbers = ', '.join(str(number) for number in sorted({
-                failure.page_number for failure in self.state.failed_pages}))
-            # Index destinations and page labels cannot be trusted after page
-            # failures. Retain the saved PDF without that final processing.
-            raise ConversionError(
-                f'Conversion incomplete: rendering failed on page(s) {failedNumbers}. '
-                f'A best-effort PDF was saved to {self.output_file_name}; '
-                'it may contain missing or partially drawn pages.',
-                failed_pages=self.state.failed_pages, output_file_name=self.output_file_name)
-
-        try:
-            self._createIndexOutput(albumIndex, pageSize)
-            self._addWebLinks()
-            self._addPdfPageLabels(outputPageLabels)
-        except Exception as exception:  # pylint: disable=broad-exception-caught
-            raise ConversionError(
-                f'PDF was saved to {self.output_file_name}, but final processing failed: {exception}',
-                output_file_name=self.output_file_name) from exception
-        if productStyle == PdfProductStyle.MemoryCard:
-            print()
-            print('Use Adobe Acrobat to print the memory cards. Set custom pages per sheet, 4 wide x 6 down')
-            print(' and print two copies!')
+    def render(self, processElements):
+        """Use prepared rendering, retaining batch diagnostics and final processing."""
+        self.prepared_album = PreparedAlbum(self.album_name, mcfx_tmp_dir=self.mcfx_tmp_dir,
+            app_data_dir=self.app_data_dir, automatic_windows=self.automatic_windows, state=self.state)
+        self.setup = self.prepared_album.setup
+        context = RenderContext.from_setup(self.setup, mcf_to_reportlab=self.mcf_to_reportlab,
+            image_quality=self.image_quality, image_resampling_filter=self.pil_antialias)
+        with self.prepared_album.rendering(keep_double_pages=self.keep_double_pages,
+                context=context, output_file_name=self.output_file_name, state=self.state,
+                process_elements=processElements) as rendering:
+            productStyle, pageCount = rendering.product_style, rendering.page_count
+            ProductInfo.reportMcfProduct(self.setup.fotobook, productStyle)
+            if self.keep_double_pages and productStyle == PdfProductStyle.MemoryCard:
+                logging.warning('keepdoublepages option is irrelevant and ignored for a memory card product')
+            if not self._validatePageSelection(productStyle, pageCount):
+                return False
+            pdf = canvas.Canvas(self.output_file_name, pagesize=rendering.page_size)
+            pdf.setTitle(self.setup.pdf_title)
+            if self.setup.pdf_author:
+                pdf.setAuthor(self.setup.pdf_author)
+            self._reportPartialPageSelection(productStyle, pageCount)
+            outputPageLabels = rendering.draw_pages(pdf, self.page_numbers, allow_partial=True)
+            try:
+                pdf.save()
+            except Exception as exception:  # pylint: disable=broad-exception-caught
+                raise ConversionError(
+                    f'Could not save the output file {self.output_file_name}: {exception}',
+                    failed_pages=self.state.failed_pages) from exception
+            # Keep best-effort saving in the batch owner. Other prepared callers
+            # receive a rendering exception before an incomplete result is returned.
+            raiseForPageFailures(self.state.failed_pages, self.output_file_name)
+            try:
+                self._createIndexOutput(rendering.index, rendering.page_size)
+                self._addWebLinks()
+                self._addPdfPageLabels(outputPageLabels)
+            except Exception as exception:  # pylint: disable=broad-exception-caught
+                raise ConversionError(
+                    f'PDF was saved to {self.output_file_name}, but final processing failed: {exception}',
+                    output_file_name=self.output_file_name) from exception
+            if productStyle == PdfProductStyle.MemoryCard:
+                print()
+                print('Use Adobe Acrobat to print the memory cards. Set custom pages per sheet, 4 wide x 6 down')
+                print(' and print two copies!')
         return True
 
-    def _createAlbumIndex(self):
-        if self.setup.configuration is None:
-            return AlbumIndex(None)
-        try:
-            return AlbumIndex(self.setup.configuration['INDEX'])
-        except KeyError:
-            return AlbumIndex(None)
-
-    def _getProductDetails(self):
-        pageSize = reportlab.lib.pagesizes.A4
-        productName = self.setup.fotobook.get('productname')
-        if productName in ProductInfo.ceweFormats:
-            pageSize = ProductInfo.ceweFormats[productName]
-        productStyle = self.setup.product_style
-        if self.keep_double_pages:
-            if productStyle == PdfProductStyle.AlbumSingleSide:
-                productStyle = PdfProductStyle.AlbumDoubleSide
-            elif productStyle == PdfProductStyle.MemoryCard:
-                logging.warning('keepdoublepages option is irrelevant and ignored for a memory card product')
-        ProductInfo.reportMcfProduct(self.setup.fotobook, productStyle)
-        return pageSize, productStyle
-
-    @staticmethod
-    def _getPageCount(articleConfigElement, productStyle):
-        if ProductInfo.isAlbumProduct(productStyle):
-            # Albums record only usable inside pages in normalpages. The two
-            # outer covers make the corresponding single-sided PDF page count.
-            return int(articleConfigElement.get('normalpages')) + 2
-        # Photo Pairs records each card as a real MCF page; it has neither
-        # covers nor two-page bundles, so do not apply the album +2 rule.
-        return int(articleConfigElement.get('totalpages'))
-
     def _validatePageSelection(self, productStyle, pageCount):
-        """Reject a user page selection which cannot name a visible page."""
-        selection = self.page_numbers
-        if selection is None:
-            return True
-        if selection.include_cover and productStyle == PdfProductStyle.MemoryCard:
-            logging.error('This Photo Pairs product has no outer cover; omit cover from --pages.')
-            return False
-
-        finalContentPage = self._finalContentPage(productStyle, pageCount)
-        invalidPages = sorted(
-            number for number in selection.page_numbers
-            if number > finalContentPage)
-        if invalidPages:
-            numbers = ', '.join(str(number) for number in invalidPages)
-            logging.error(
-                'Selected page number(s) %s are outside this product\'s '
-                'content-page range 1-%d.', numbers, finalContentPage)
+        """Keep the CLI's established False result for an invalid selection."""
+        try:
+            validatePageSelection(self.page_numbers, productStyle, pageCount)
+        except ValueError as error:
+            logging.error(f'{error}')
             return False
         return True
 
@@ -287,18 +209,7 @@ class AlbumConversionSession:
 
     @staticmethod
     def _finalContentPage(productStyle, pageCount):
-        if ProductInfo.isAlbumProduct(productStyle):
-            return pageCount - 2
-        if productStyle == PdfProductStyle.Calendar:
-            return pageCount - 1
-        return pageCount
-
-    def _createPageNumberingInfo(self, pdf):
-        pageNumberElement = self.setup.fotobook.find('pagenumbering')
-        if pageNumberElement is None or int(pageNumberElement.get('position')) == 0:
-            return None
-        return PageNumberingInfo(
-            pageNumberElement, pdf, self.setup.available_fonts, self.state)
+        return getFinalContentPage(productStyle, pageCount)
 
     def _createIndexOutput(self, albumIndex, pageSize):
         if not albumIndex.indexing:
@@ -337,12 +248,3 @@ class AlbumConversionSession:
         """Make literal MCF web addresses interactive after text layout."""
         if self.setup is not None:
             addWebLinksToPdf(self.output_file_name, getAlbumTextUrls(self.setup.fotobook))
-
-
-def cleanUpTemporaryFiles(fileList, unpackedFolder):
-    """Remove temporary images and unpacked MCFX data owned by a session."""
-    for temporaryFileName in fileList:
-        if os.path.exists(temporaryFileName):
-            os.remove(temporaryFileName)
-    if unpackedFolder is not None:
-        unpackedFolder.cleanup()

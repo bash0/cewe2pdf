@@ -410,6 +410,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="conversion\errors.py" />
+    <Compile Include="conversion\cleanup.py" />
+    <Compile Include="conversion\preparedRendering.py" />
     <Compile Include="conversion\__init__.py" />
     <Compile Include="conversion\albumConversionSession.py" />
     <Compile Include="backgrounds\rendering.py" />
@@ -446,6 +448,7 @@
     <Compile Include="tests\testColourBackgrounds\test_colourBackgrounds.py" />
     <Compile Include="tests\testComparePdf\test_comparePdf.py" />
     <Compile Include="tests\testConversionFailures\test_conversionFailures.py" />
+    <Compile Include="tests\testPreparedRendering\test_preparedRendering.py" />
     <Compile Include="tests\testImages\test_images.py" />
     <Compile Include="tests\testEmptyFrames\test_emptyFrames.py" />
     <Content Include="tests\testEmptyFrames\README.md" />
@@ -646,6 +649,7 @@
     <Folder Include="tests\testComparePdf\" />
     <Folder Include="tests\testConversionFailures\" />
     <Folder Include="tests\testConversionSetup\" />
+    <Folder Include="tests\testPreparedRendering\" />
     <Folder Include="tests\testCorners\" />
     <Folder Include="tests\testCorners\previous_result_pdfs\" />
     <Folder Include="tests\testDecorations\" />

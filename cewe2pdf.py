@@ -109,14 +109,6 @@ if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
             os.environ["PATH"] += os.pathsep
         os.environ["PATH"] += dllpath
 
-# make it possible for PIL.Image to open .heic files if the album editor stores them directly
-# ref https://github.com/bash0/cewe2pdf/issues/130
-try:
-    from pillow_heif import register_heif_opener # the absence of heif handling is handled so pylint: disable=import-error
-    register_heif_opener()
-except ModuleNotFoundError as heifex:
-    logging.warning(f"{heifex.msg}: direct use of .heic images is not available without pillow_heif available")
-
 # ### settings ####
 image_res = 150  # dpi  The resolution of normal images will be reduced to this value, if it is higher.
 bg_res = 150  # dpi The resolution of background images will be reduced to this value, if it is higher.

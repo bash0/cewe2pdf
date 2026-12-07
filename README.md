@@ -663,6 +663,10 @@ Calendar `cover` selects the front cover; Photo Pairs has no cover and rejects i
 
 ## Development
 
+Applications reusing the renderer can prepare an album once and render edited
+snapshots to in-memory PDFs with index metadata. See the
+[prepared-rendering interface](documents/DEVELOPER_GUIDE.md#prepared-rendering-interface).
+
 Use the [developer guide](documents/DEVELOPER_GUIDE.md) for architecture, dependency
 maintenance, logging, linting, and version numbering.
 [Project context](documents/PROJECT_CONTEXT.md) explains non-obvious implementation choices;

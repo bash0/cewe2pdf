@@ -1,5 +1,7 @@
-import PIL
+import logging
 import warnings
+
+import PIL.Image
 
 
 _GPS_INFO_TAG = 34853
@@ -8,6 +10,17 @@ _GPS_LATITUDE_TAG = 2
 _GPS_LONGITUDE_REF_TAG = 3
 _GPS_LONGITUDE_TAG = 4
 DEFAULT_GEO_LINK_URL_TEMPLATE = 'https://www.google.com/maps?q={latitude},{longitude}'
+
+
+def registerOptionalImageFormats():
+    """Direct library callers need the same HEIF support as the CLI."""
+    if 'HEIF' in PIL.Image.OPEN:
+        return
+    try:
+        from pillow_heif import register_heif_opener  # pylint: disable=import-outside-toplevel,import-error
+        register_heif_opener()
+    except ModuleNotFoundError as error:
+        logging.warning(f'{error}: direct use of .heic images is not available without pillow_heif available')
 
 
 def autorot(im):

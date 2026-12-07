@@ -30,6 +30,14 @@ Empty package initializers avoid creating another public interface to maintain.
 Image rendering remains close to page-area traversal; extraction and generic image
 utilities have different responsibilities.
 
+Repeated previews prepare fonts and resource locations once through `PreparedAlbum`,
+then draw each XML snapshot through the same page pipeline used by batch conversion.
+Retain resource catalogues and character maps, but give each request its own index,
+failure records and temporary images. The prepared owner outlives page jobs so MCFX
+media are not deleted between previews. Caller-provided canvases must be saved before
+their rendering context releases temporary images. See the
+[prepared interface](DEVELOPER_GUIDE.md#prepared-rendering-interface) for usage and limits.
+
 Sequential rendering is deliberate. Parallel page conversion would require additional
 font initialization, state coordination, merging, and log buffering without a
 demonstrated benefit for typical album sizes. A GUI is a separate possible project,

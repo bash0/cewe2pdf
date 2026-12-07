@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from typing import Iterable
 
+from conversion.ceweInfo import PdfProductStyle, ProductInfo
+
 
 @dataclass(frozen=True)
 class PageSelection:
@@ -104,3 +106,26 @@ def parse_page_selection(expression: str) -> PageSelection:
         content_pages.add(page_number)
 
     return PageSelection(frozenset(content_pages), include_cover)
+
+
+def getFinalContentPage(productStyle, pageCount):
+    """Return the largest editable page number for the resolved product."""
+    if ProductInfo.isAlbumProduct(productStyle):
+        return pageCount - 2
+    if productStyle == PdfProductStyle.Calendar:
+        return pageCount - 1
+    return pageCount
+
+
+def validatePageSelection(selection, productStyle, pageCount):
+    """Validate requests independently of a CLI or rendering application's UI."""
+    if selection is None:
+        return
+    if selection.include_cover and productStyle == PdfProductStyle.MemoryCard:
+        raise ValueError('This Photo Pairs product has no outer cover; omit cover from --pages.')
+    finalPage = getFinalContentPage(productStyle, pageCount)
+    invalid = sorted(number for number in selection.page_numbers if number > finalPage)
+    if invalid:
+        numbers = ', '.join(str(number) for number in invalid)
+        raise ValueError(f'Selected page number(s) {numbers} are outside this product\'s '
+            f'content-page range 1-{finalPage}.')
