@@ -9,6 +9,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pymupdf
@@ -167,8 +168,10 @@ def test_cli_exit_status_matches_conversion_outcome(album, tmp_path, case):
 
 
 def test_explorer_reports_failure_instead_of_created_pdf():
+    # Replace only the CLI's os reference; changing the shared os.name also
+    # makes pathlib attempt to instantiate WindowsPath on Linux/macOS.
     with patch('sys.argv', ['cewe2pdf', '--automatic', 'album.mcf']), \
-            patch('cewe2pdf.os.name', 'nt'), \
+            patch('cewe2pdf.os', SimpleNamespace(name='nt', path=os.path)), \
             patch('cewe2pdf.convertMcf', side_effect=ConversionError('incomplete output')), \
             patch('cewe2pdf.showMessage') as message:
         assert collectArgsAndConvert() is False
