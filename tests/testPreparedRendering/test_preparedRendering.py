@@ -93,7 +93,7 @@ def test_catalogue_reused_but_each_render_owns_its_diagnostics():
         assert build.call_count == 1
 
 
-def test_failed_render_cleans_up_and_does_not_poison_next_render(tmp_path):
+def test_failed_render_cleans_up_and_does_not_poison_next_render(tmp_path, caplog):
     temporary = tmp_path / 'owned-image.tmp'
     visited = []
 
@@ -106,12 +106,17 @@ def test_failed_render_cleans_up_and_does_not_poison_next_render(tmp_path):
         args[9].drawString(10, 10, 'A complete page')
 
     with PreparedAlbum(ALBUM) as album:
-        with pytest.raises(ConversionError) as caught:
-            album.render_pdf([2, 3], process_elements=draw)
+        # CI's problem matcher mistakes the deliberate traceback for a build
+        # error. Intercept only that traceback call; check the real error log below.
+        with patch('conversion.pages.logging.exception') as traceback_log:
+            with pytest.raises(ConversionError) as caught:
+                album.render_pdf([2, 3], process_elements=draw)
+        traceback_log.assert_called_once()
         assert visited == [2, 3] and not temporary.exists()
         failure, = caught.value.failed_pages
         assert (failure.page_number, failure.mcf_page_number) == (3, '3')
         assert caught.value.output_file_name is None
+        assert 'unusable photo' in caplog.text
         assert len(album.render_page(2).page_labels) == 1
 
 
