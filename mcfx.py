@@ -1,16 +1,15 @@
 """Compatibility entry point for the converter's MCFX extraction cache."""
 
-import logging
 from pathlib import Path
 import sqlite3
-import sys
 import tempfile
 
 from infrastructure.mcfx_archive import extract_mcfx
+from conversion.errors import ConversionError
 
 
 def unpackMcfx(mcfxPath: Path, tempdirPath):
-    """Retain the converter's exit-on-error API and temporary-folder ownership."""
+    """Preserve extraction caching and ownership; raise on invalid archives."""
     temporary = None
     try:
         if tempdirPath is None:
@@ -23,6 +22,5 @@ def unpackMcfx(mcfxPath: Path, tempdirPath):
     except (OSError, ValueError, sqlite3.Error) as error:
         if temporary is not None:
             temporary.cleanup()
-        logging.error(f'Exiting: failure unpacking MCFX: {error}')
-        sys.exit(1)
+        raise ConversionError(f'Failure unpacking MCFX: {error}') from error
     return temporary, result.mcf_path

@@ -203,14 +203,12 @@ urlTemplate = https://www.google.com/maps?q={latitude},{longitude}
 #	121285, ${LOCALAPPDATA}/CEWE/hps/${KEYACCOUNT}/photofun/decorations/121285/12089-clip-gold-gd/12089-clip-gold-gd.clp
 #passepartoutFolders=${PROGRAMDATA}/hps
 
-# Define the numbers of logging messages of various levels that are "usual" for your
-# installation. This allows the program to tell you if there are differences in a run
-# and therefore give you a hint that something needs your attention.
-#expectedLoggingMessageCounts =
-#	cewe2pdf.config: WARNING[32], INFO[669]
-#	root:            ERROR[2], WARNING[4], INFO[38]
-
 ```
+
+Each conversion reports message totals by severity for `root` and
+`cewe2pdf.config`. These are informational totals; there is no comparison against
+expected counts. The former `expectedLoggingMessageCounts` option is ignored and
+can be removed from existing INI files.
 
 ### Missing character handling
 
@@ -632,6 +630,13 @@ Example:
 python cewe2pdf.py c:\path\to\my\files\my_nice_fotobook.mcf
 ```
 ### Command line options
+
+A successful conversion exits with status 0. Fatal errors, failed pages or failed
+PDF saving/final processing exit with status 1. The converter attempts to continue
+after page errors and retain a PDF for inspection, but reports it as incomplete;
+it may contain missing or partially drawn pages. Check the error messages before
+using such output. Existing warnings about font substitutions or unavailable
+optional resources do not by themselves make conversion fail.
 
 Run `python cewe2pdf.py --help` for the current arguments. Common options are:
 

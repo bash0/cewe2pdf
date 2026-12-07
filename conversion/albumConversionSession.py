@@ -19,6 +19,7 @@ from indexing.albumindex import AlbumIndex
 from conversion.ceweInfo import ProductInfo, CeweInfo, PdfProductStyle
 from conversion.conversionSetup import prepareConversion
 from conversion.conversionState import ConversionState
+from conversion.errors import ConversionError
 from conversion.pageSelection import PageSelection
 from conversion.pageNumbering import PageNumberingInfo
 from conversion.pageLabels import pageLabelDefinitions
@@ -60,27 +61,34 @@ class AlbumConversionSession:
         self.setup = None
 
     def __enter__(self):
-        self._startAutomaticLog()
-        logVersionInformation()
-        if self.output_file_name is None:
-            self.output_file_name = CeweInfo.getOutputFileName(self.album_name)
-        CeweInfo.ensureAcceptableOutputFile(self.output_file_name)
-        self.state.output_file_name = self.output_file_name
+        try:
+            self._startAutomaticLog()
+            logVersionInformation()
+            if self.output_file_name is None:
+                self.output_file_name = CeweInfo.getOutputFileName(self.album_name)
+            CeweInfo.ensureAcceptableOutputFile(self.output_file_name)
+            self.state.output_file_name = self.output_file_name
+        except Exception:
+            # Python does not call __exit__ when __enter__ itself fails.
+            self.__exit__(*sys.exc_info())
+            raise
         return self
 
     def __exit__(self, exceptionType, exceptionValue, traceback):
         """Report diagnostics and release files owned by this session."""
+        if exceptionValue is not None and self.automatic_log_handler is not None:
+            # The CLI catches this exception after the context has closed.
+            # Record its cause while the Explorer log is still attached.
+            logging.error(f'Conversion failed: {exceptionValue}')
         objectsCollected = gc.collect()
         logging.info(f'GC collected objects : {objectsCollected}')
 
         messageCounters = self.state.message_counters
         if messageCounters is not None:
             messageCounters.print_summary()
-            if self.setup is not None:
-                messageCounters.verify(self.setup.default_config_section)
             messageCounters.close()
 
-        unpackedFolder = self.setup.unpacked_folder if self.setup is not None else None
+        unpackedFolder = self.state.unpacked_folder
         try:
             cleanUpTemporaryFiles(self.state.temporary_files, unpackedFolder)
         finally:
@@ -140,10 +148,9 @@ class AlbumConversionSession:
 
         articleConfigElement = self.setup.fotobook.find('articleConfig')
         if articleConfigElement is None:
-            logging.error(
+            raise ConversionError(
                 f'{self.album_name} is an old version. Open it in the album editor '
-                'and save before retrying the pdf conversion. Exiting.')
-            sys.exit(1)
+                'and save before retrying the pdf conversion.')
 
         pageSize, productStyle = self._getProductDetails()
         pageCount = self._getPageCount(articleConfigElement, productStyle)
@@ -182,11 +189,29 @@ class AlbumConversionSession:
         try:
             pdf.save()
         except Exception as exception:  # pylint: disable=broad-exception-caught
-            logging.error(f'Could not save the output file: {str(exception)}')
+            raise ConversionError(
+                f'Could not save the output file {self.output_file_name}: {exception}',
+                failed_pages=self.state.failed_pages) from exception
 
-        self._createIndexOutput(albumIndex, pageSize)
-        self._addWebLinks()
-        self._addPdfPageLabels(outputPageLabels)
+        if self.state.failed_pages:
+            failedNumbers = ', '.join(str(number) for number in sorted({
+                failure.page_number for failure in self.state.failed_pages}))
+            # Index destinations and page labels cannot be trusted after page
+            # failures. Retain the saved PDF without that final processing.
+            raise ConversionError(
+                f'Conversion incomplete: rendering failed on page(s) {failedNumbers}. '
+                f'A best-effort PDF was saved to {self.output_file_name}; '
+                'it may contain missing or partially drawn pages.',
+                failed_pages=self.state.failed_pages, output_file_name=self.output_file_name)
+
+        try:
+            self._createIndexOutput(albumIndex, pageSize)
+            self._addWebLinks()
+            self._addPdfPageLabels(outputPageLabels)
+        except Exception as exception:  # pylint: disable=broad-exception-caught
+            raise ConversionError(
+                f'PDF was saved to {self.output_file_name}, but final processing failed: {exception}',
+                output_file_name=self.output_file_name) from exception
         if productStyle == PdfProductStyle.MemoryCard:
             print()
             print('Use Adobe Acrobat to print the memory cards. Set custom pages per sheet, 4 wide x 6 down')

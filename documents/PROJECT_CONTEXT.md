@@ -35,6 +35,13 @@ font initialization, state coordination, merging, and log buffering without a
 demonstrated benefit for typical album sizes. A GUI is a separate possible project,
 not a prerequisite for converter changes.
 
+Continuing after a page exception preserves useful output for inspection, but
+must not report a successful conversion. The session saves a best-effort PDF,
+skips final processing that assumes a complete page sequence, and raises a
+structured error. Ordinary substitutions and optional-resource warnings retain
+their existing policies. See the
+[failure contract](DEVELOPER_GUIDE.md#conversion-failures) for caller and CLI behaviour.
+
 ## Page and background interpretation
 
 The [page interpretation section](DEVELOPER_GUIDE.md#product-and-page-interpretation)

@@ -85,6 +85,7 @@ import PIL
 
 from packaging.version import parse as parse_version
 from conversion.albumConversionSession import AlbumConversionSession
+from conversion.errors import ConversionError
 from conversion.pageElements import processElements
 from conversion.pageSelection import parse_page_selection
 from infrastructure.windowsIntegration import (
@@ -130,7 +131,11 @@ mcf2rl = reportlab.lib.pagesizes.mm/10 # == 72/254, converts from mcf (unit=0.1m
 
 def convertMcf(albumname, keepDoublePages: bool, pageNumbers=None, mcfxTmpDir=None,
                appDataDir=None, outputFileName=None, automaticWindows=False):
-    """Convert one MCF or MCFX album while preserving the established API."""
+    """Return True on success; raise ConversionError for failed/incomplete output.
+
+    Invalid page selections retain the existing False result. Other exceptions
+    may propagate; the command-line boundary reports these as failures too.
+    """
     with AlbumConversionSession(
             albumname, keepDoublePages, pageNumbers, mcfxTmpDir, appDataDir,
             outputFileName, mcf2rl, image_quality, pil_antialias,
@@ -253,9 +258,23 @@ def collectArgsAndConvert():
         outFile = os.path.abspath(args.outFile)
 
     # convert the file
-    result = convertMcf(
-        args.inputFile, args.keepDoublePages, pages, mcfxTmp, appData,
-        outputFileName=outFile, automaticWindows=args.automatic)
+    failureMessage = None
+    try:
+        result = convertMcf(
+            args.inputFile, args.keepDoublePages, pages, mcfxTmp, appData,
+            outputFileName=outFile, automaticWindows=args.automatic)
+    except ConversionError as exception:
+        failureMessage = str(exception)
+        logging.error(f'Conversion failed: {failureMessage}')
+        result = False
+    except Exception as exception:  # pylint: disable=broad-exception-caught
+        failureMessage = str(exception)
+        logging.exception(f'Conversion failed: {failureMessage}')
+        result = False
+    if not result and args.automatic:
+        logName = os.path.abspath(args.inputFile + '.log')
+        logText = f'\n\nConversion log:\n{logName}' if os.path.isfile(logName) else ''
+        showMessage(f'{failureMessage or "Conversion did not complete."}{logText}', error=True)
     if args.automatic and result:
         outputName = outFile or os.path.abspath(args.inputFile + '.pdf')
         logName = os.path.abspath(args.inputFile + '.log')
@@ -267,4 +286,4 @@ def collectArgsAndConvert():
 if __name__ == '__main__':
     # only executed when this file is run directly.
     # we need trick to have both: default and fixed formats.
-    resultFlag = collectArgsAndConvert()
+    sys.exit(0 if collectArgsAndConvert() else 1)

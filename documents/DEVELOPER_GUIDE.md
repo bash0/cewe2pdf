@@ -17,6 +17,7 @@ Prepare the [source environment](../README.md#install), then follow the
 [test workflow](../tests/README.md#running-tests). Run commands from the repository root.
 
 The public entry point is `convertMcf(...)` in [cewe2pdf.py](../cewe2pdf.py).
+Its failure contract is described under [conversion failures](#conversion-failures).
 For an initial code reading, follow `conversion/albumConversionSession.py`, `conversion/conversionSetup.py`,
 `conversion/ceweInfo.py`, `conversion/cewePageResolver.py`, then `conversion/pages.py`, `backgrounds/rendering.py`, and `conversion/pageElements.py`.
 
@@ -59,7 +60,8 @@ MCFX extraction is shared by conversion and the standalone
 paths and the single main document, strips only that document's trailing binary
 padding and reads one resource BLOB at a time. It raises ordinary exceptions and
 does not change cwd. The `mcfx.unpackMcfx` compatibility wrapper retains the
-converter's timestamp cache, temporary-directory ownership and exit-on-error API.
+converter's timestamp cache and temporary-directory ownership, translating archive
+errors into `ConversionError` rather than exiting the caller's process.
 The utility requires a new output directory and has no PDF/rendering dependencies.
 
 ### Data ownership
@@ -172,6 +174,40 @@ the INI syntax and examples.
 
 ## Logging and diagnostics
 
+### Conversion failures
+
+`convertMcf(...)` returns `True` after successful PDF saving and final processing.
+Invalid page selections retain their existing `False` result. Expected fatal input,
+archive and output failures raise
+[`ConversionError`](../conversion/errors.py); unexpected exceptions may also propagate.
+Reusable conversion code does not call `sys.exit()`. The command-line boundary logs
+failures and returns exit status 1; successful conversion returns 0. Explorer mode
+shows an error message instead of a success notification.
+
+`conversion.pages.processPages` continues after individual rendering exceptions,
+recording immutable `PageFailure` values in `ConversionState.failed_pages`. These
+contain the resolved `page_number`, actual XML `mcf_page_number` (or `None`),
+rendering `page_type`, exception `error_type` and `message`. The function retains
+its page-label return value, so direct page-rendering callers must inspect the
+state for failures.
+
+After page failures, the session attempts to save a best-effort PDF and then raises
+`ConversionError`. Its `failed_pages` tuple identifies the failed operations, and
+`output_file_name` identifies a successfully saved primary PDF. Such output may
+contain missing or partially drawn pages. Index merging, links and page labels are
+skipped because destinations cannot be trusted. A save failure does not proceed
+to final processing; a final-processing failure also raises and identifies the
+saved primary PDF. These paths are covered by
+[failure tests](../tests/testConversionFailures/test_conversionFailures.py).
+
+Font substitutions, unavailable optional resources and other existing warnings
+retain their rendering policies; logged warnings alone do not make conversion fail.
+Temporary images, unpacked MCFX folders and log handlers are released on failure,
+including errors during session entry or preparation. Checking access to an existing
+output PDF does not truncate it; a subsequent save can still fail or overwrite it.
+
+### Diagnostic loggers
+
 `infrastructure/extraLoggers.py` defines named loggers:
 
 - `cewe2pdf.mustsee` — short, user-visible conversion facts such as the product diagnostic and rendered side.
@@ -183,6 +219,12 @@ the INI syntax and examples.
 Explorer automatic mode writes `<album>.mcf.log` or `<album>.mcfx.log` beside the album. It attaches the automatic file handler to all named loggers that do not propagate, including `page_rendering`, so the same trace is retained after Explorer closes the console.
 
 Use `mustsee` for important conversion facts, ordinary `logging` for general diagnostics, and a specialised named logger only for a coherent optional trace. Avoid adding high-volume detail to `mustsee`.
+
+`ConversionMessageCounters` counts messages for each conversion and prints totals
+by severity for `root` and `cewe2pdf.config` before detaching its handlers.
+There is no expected-count comparison. Legacy `expectedLoggingMessageCounts`
+entries are ignored; failure status is determined by the conversion failure
+contract rather than by changes in diagnostic totals.
 
 ## Tests and approved output
 
