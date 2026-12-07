@@ -143,6 +143,11 @@ defines INI merge order, additional-font lookup, and system-font options.
 Use the same loading mechanisms for installed and portable test resources; missing
 CEWE resources should generate ordinary lookup diagnostics rather than a second rendering pipeline.
 
+Passepartout discovery scans XML recursively within the configured resource roots.
+Those trees may also contain unrelated XML with ordinary MCF `<decoration/>`
+elements. Entries without a resource `type` are skipped so they cannot interrupt
+discovery of valid passepartouts.
+
 ### Missing-character handling
 
 The `[MissingCharacterHandling]` section is loaded during conversion setup.

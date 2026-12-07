@@ -61,6 +61,10 @@ class Passepartout():
         for decoration in xmlInfo.findall('decoration'):
             decoration_id = decoration.get('id')
             decoration_type = decoration.get('type')
+            # Resource searches also encounter unrelated XML, such as saved
+            # MCF areas whose ordinary <decoration/> has no resource type.
+            if not decoration_type:
+                continue
             # decoration_type is often "fading", so typeElement is then looking for <fading .../>
             typeElement = decoration.find(decoration_type)
             if typeElement is None:

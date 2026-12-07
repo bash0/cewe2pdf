@@ -447,6 +447,7 @@
     <Compile Include="tests\testEmptyFrames\test_emptyFrames.py" />
     <Content Include="tests\testEmptyFrames\README.md" />
     <Compile Include="tests\testPageSelection\test_pageSelection.py" />
+    <Compile Include="tests\testPassepartout\test_passepartoutDiscovery.py" />
     <Compile Include="tests\testShadows\test_passepartoutShadow.py" />
     <Compile Include="tests\testUnsupportedChars\test_UnsupportedChars.py" />
     <Compile Include="utilities\clp2svg\clp2svg.py" />
@@ -686,6 +687,7 @@
     <Folder Include="tests\testPageNumbers\" />
     <Folder Include="tests\testPageNumbers\test_pagenumbers_mcf-Dateien\" />
     <Folder Include="tests\testPageSelection\" />
+    <Folder Include="tests\testPassepartout\" />
     <Folder Include="tests\testShadows\" />
     <Folder Include="tests\testShadows\previous_result_pdfs\" />
     <Folder Include="tests\testShadows\test_shadows_mcf-Dateien\" />

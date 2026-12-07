@@ -123,6 +123,9 @@ The program looks for files called ``cewe2pdf.ini``, first in the current direct
 
 For normal use (i.e. actually creating a pdf album, rather than testing the code) the most reasonable strategy is to place a ``cewe2pdf.ini`` file with the album file, setting everything you need there, out of the way of future updates to the program repository.
 
+The [sample cewe2pdf.ini](cewe2pdf.ini) lists all supported INI options, with
+defaults and commented examples for the optional sections.
+
 For full CEWE resource support, specify the location of the CEWE installation folder in ``cewe2pdf.ini``. Without an installation, set `cewe_folder =` to select reduced-resource conversion;
 missing delivered fonts may be substituted and missing decorations omitted.
 
