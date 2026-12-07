@@ -34,14 +34,16 @@ def getPageElementForPageNumber(fotobook, pageNumber):
     return fotobook.find(f"./page[@pagenr='{floor(2 * (pageNumber / 2))}']")
 
 
-def _fullCoverPage(fotobook):
-    """Return CEWE's single usable full-cover element, if present."""
-    fullCoverPages = [candidate for candidate in
+def getFullCoverPage(fotobook, include_empty=False):
+    """Find an unambiguous cover; explicit face previews can include empty art."""
+    covers = (
         fotobook.findall("./page[@pagenr='0'][@type='FULLCOVER']")
-        + fotobook.findall("./page[@pagenr='0'][@type='fullcover']")
-        if candidate.find("./area") is not None]
+        + fotobook.findall("./page[@pagenr='0'][@type='fullcover']"))
+    fullCoverPages = [candidate for candidate in covers if candidate.find('./area') is not None]
     if len(fullCoverPages) == 1:
         return fullCoverPages[0]
+    if include_empty and not fullCoverPages and len(covers) == 1:
+        return covers[0]
     return None
 
 
@@ -127,7 +129,7 @@ def _resolveAlbumPages(fotobook, productStyle, pageCount, selection,
         # Normal MCF pages run from pagenr 1 to 26. A default album also
         # contains five pagenr 0 elements for covers and inside covers.
         if number == 0 or _isBackCover(number, pageCount):
-            page = _fullCoverPage(fotobook)
+            page = getFullCoverPage(fotobook)
             if page is None:
                 logging.warning("Cannot locate a cover page, is this really an album?")
                 continue

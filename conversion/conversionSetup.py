@@ -11,7 +11,6 @@ import configparser
 import logging
 import os
 import os.path
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -20,6 +19,7 @@ from lxml import etree
 
 from conversion.ceweInfo import CeweInfo, ProductInfo, PdfProductStyle
 from conversion.conversionState import ConversionState
+from conversion.errors import ConversionError
 from calendars.entries import CalendarEntries, loadCalendarEntries
 from calendars.names import CalendarNames, loadCalendarNames
 from calendars.layouts import (CalendarLayouts, applyCalendarLayoutSubstitutions,
@@ -245,6 +245,8 @@ def prepareConversion(albumname, mcfxTmpDir, appDataDir, state: ConversionState,
     else:
         unpackedFolder = None
         mcfxmlname = albumname
+    # The session must own extraction before parsing or resource setup can fail.
+    state.unpacked_folder = unpackedFolder
 
     # The original album folder locates configuration; the MCF folder locates images.
     albumBaseFolder = str(Path(albumname).resolve().parent)
@@ -259,8 +261,7 @@ def prepareConversion(albumname, mcfxTmpDir, appDataDir, state: ConversionState,
         invalidmsg = f'Cannot open mcf file {mcfxmlname}'
         if mcfxFormat:
             invalidmsg += f' (unpacked from {albumname})'
-        logging.error(f'{invalidmsg}: {repr(exception)}')
-        sys.exit(1)
+        raise ConversionError(f'{invalidmsg}: {exception}') from exception
 
     fotobook = mcf.getroot()
     CeweInfo.ensureAcceptableAlbumMcf(fotobook, albumname, mcfxmlname, mcfxFormat)

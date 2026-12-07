@@ -2,7 +2,6 @@ import glob
 import logging
 import os.path
 import os
-import sys
 from enum import Enum
 
 import reportlab.lib.pagesizes
@@ -10,6 +9,7 @@ from reportlab.lib.units import mm
 
 from lxml import etree
 from infrastructure.extraLoggers import mustsee
+from conversion.errors import ConversionError
 
 
 class PdfProductStyle(Enum):
@@ -270,21 +270,21 @@ class CeweInfo():
         if os.path.exists(outputFileName):
             if os.path.isfile(outputFileName):
                 if not os.access(outputFileName, os.W_OK):
-                    logging.error(f"Existing output file '{outputFileName}' is not writable")
-                    sys.exit(1)
+                    raise ConversionError(f"Existing output file '{outputFileName}' is not writable")
                 # this still won't have caught the case where the output file is opened for
                 # exclusive access by another process (eg Acrobat does that). We plan to
                 # overwrite the file anyway so we just check by opening it for writing and
                 # then closing it again before we do our normal stuff
                 try:
-                    with open(outputFileName, 'w'): # encoding is irrelevant, so pylint: disable=unspecified-encoding
+                    # Probe access without truncating an existing PDF before
+                    # the album has even been validated.
+                    with open(outputFileName, 'ab'):
                         logging.info(f"Existing output file '{outputFileName}' can be written")
                 except Exception as e: # pylint: disable=broad-exception-caught
-                    logging.error(f"Existing output file '{outputFileName}' is writable, but not accessible {str(e)}")
-                    sys.exit(1)
+                    raise ConversionError(
+                        f"Existing output file '{outputFileName}' is not accessible: {e}") from e
             else:
-                logging.error(f"Existing output '{outputFileName}' is not a file")
-                sys.exit(1)
+                raise ConversionError(f"Existing output '{outputFileName}' is not a file")
 
     @staticmethod
     def ensureAcceptableAlbumMcf(fotobook, albumname, mcfxmlname, mcfxFormat):
@@ -292,8 +292,7 @@ class CeweInfo():
             invalidmsg = f"Cannot process invalid mcf file (root tag is not 'fotobook'): {mcfxmlname}"
             if mcfxFormat:
                 invalidmsg = invalidmsg + f" (unpacked from {albumname})"
-            logging.error(invalidmsg)
-            sys.exit(1)
+            raise ConversionError(invalidmsg)
 
     @staticmethod
     def getCeweFontsFolder(cewe_folder):

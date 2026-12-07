@@ -9,6 +9,8 @@ Python process.
 from dataclasses import dataclass, field
 from typing import Any
 
+from conversion.errors import PageFailure
+
 
 @dataclass
 class ConversionState:
@@ -20,6 +22,8 @@ class ConversionState:
     """
 
     temporary_files: list[str] = field(default_factory=list)
+    unpacked_folder: Any | None = None  # Owned even if preparation fails before returning its setup.
+    failed_pages: list[PageFailure] = field(default_factory=list)
     background_not_found_paths: set[str] = field(default_factory=set)
     passepartout_files: dict[int, str] | None = None
     missing_font_substitutions: dict[str, str] = field(default_factory=dict)

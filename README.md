@@ -123,6 +123,9 @@ The program looks for files called ``cewe2pdf.ini``, first in the current direct
 
 For normal use (i.e. actually creating a pdf album, rather than testing the code) the most reasonable strategy is to place a ``cewe2pdf.ini`` file with the album file, setting everything you need there, out of the way of future updates to the program repository.
 
+The [sample cewe2pdf.ini](cewe2pdf.ini) lists all supported INI options, with
+defaults and commented examples for the optional sections.
+
 For full CEWE resource support, specify the location of the CEWE installation folder in ``cewe2pdf.ini``. Without an installation, set `cewe_folder =` to select reduced-resource conversion;
 missing delivered fonts may be substituted and missing decorations omitted.
 
@@ -200,14 +203,12 @@ urlTemplate = https://www.google.com/maps?q={latitude},{longitude}
 #	121285, ${LOCALAPPDATA}/CEWE/hps/${KEYACCOUNT}/photofun/decorations/121285/12089-clip-gold-gd/12089-clip-gold-gd.clp
 #passepartoutFolders=${PROGRAMDATA}/hps
 
-# Define the numbers of logging messages of various levels that are "usual" for your
-# installation. This allows the program to tell you if there are differences in a run
-# and therefore give you a hint that something needs your attention.
-#expectedLoggingMessageCounts =
-#	cewe2pdf.config: WARNING[32], INFO[669]
-#	root:            ERROR[2], WARNING[4], INFO[38]
-
 ```
+
+Each conversion reports message totals by severity for `root` and
+`cewe2pdf.config`. These are informational totals; there is no comparison against
+expected counts. The former `expectedLoggingMessageCounts` option is ignored and
+can be removed from existing INI files.
 
 ### Missing character handling
 
@@ -630,6 +631,13 @@ python cewe2pdf.py c:\path\to\my\files\my_nice_fotobook.mcf
 ```
 ### Command line options
 
+A successful conversion exits with status 0. Fatal errors, failed pages or failed
+PDF saving/final processing exit with status 1. The converter attempts to continue
+after page errors and retain a PDF for inspection, but reports it as incomplete;
+it may contain missing or partially drawn pages. Check the error messages before
+using such output. Existing warnings about font substitutions or unavailable
+optional resources do not by themselves make conversion fail.
+
 Run `python cewe2pdf.py --help` for the current arguments. Common options are:
 
 | Option | Purpose |
@@ -654,6 +662,10 @@ Duplicate requests are rendered once, in natural album order.
 Calendar `cover` selects the front cover; Photo Pairs has no cover and rejects it.
 
 ## Development
+
+Applications reusing the renderer can prepare an album once and render edited
+snapshots to in-memory PDFs with index metadata. See the
+[prepared-rendering interface](documents/DEVELOPER_GUIDE.md#prepared-rendering-interface).
 
 Use the [developer guide](documents/DEVELOPER_GUIDE.md) for architecture, dependency
 maintenance, logging, linting, and version numbering.

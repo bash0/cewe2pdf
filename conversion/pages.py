@@ -8,6 +8,7 @@ from typing import Callable
 
 from backgrounds.rendering import processBackground
 from conversion.conversionState import ConversionState
+from conversion.errors import PageFailure
 from conversion.ceweInfo import ProductInfo
 from conversion.cewePageResolver import ResolvedPage, resolvePages
 from conversion.pageLabels import labelForRenderedPage
@@ -94,8 +95,15 @@ def processPages(fotobook, mcfBaseFolder, imageDirectory, productStyle, pdf, pag
                 outputPageLabels.append(label)
 
         except Exception as pageException:
+            mcfPageNumber = (resolvedPage.element.get('pagenr')
+                if resolvedPage.element is not None else None)
+            state.failed_pages.append(PageFailure(
+                resolvedPage.page_number, mcfPageNumber,
+                str(resolvedPage.page_type), type(pageException).__name__, str(pageException)))
             logging.exception("Exception")
-            logging.error(f'error on page {resolvedPage.source_number}: {pageException.args[0]}')
+            logging.error(
+                f'Error on page {resolvedPage.page_number} ({resolvedPage.page_type}; '
+                f'MCF pagenr {mcfPageNumber}): {type(pageException).__name__}: {pageException}')
     return outputPageLabels
 
 

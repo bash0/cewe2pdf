@@ -29,7 +29,7 @@ class ConversionMessageCounters:
     The handlers deliberately count records before logger-level filtering, as
     did the original global handlers.  Their lifetime is now one conversion,
     rather than the whole Python process, so consecutive conversions no longer
-    inherit one another's expected-message totals.
+    inherit one another's message totals.
     """
 
     def __init__(self):
@@ -45,31 +45,6 @@ class ConversionMessageCounters:
         """Detach the handlers once the conversion has reported its totals."""
         logging.getLogger().removeHandler(self.root_handler)
         configlogger.removeHandler(self.config_handler)
-
-    def verify(self, configSection):
-        # if he has specified "normal" values for the number of messages of each kind, then warn if we do not see that number
-        if configSection is None:
-            return
-        # the expectedLoggingMessageCounts section is one or more newline separated list of
-        #   loggername: levelname[count], ...
-        # e.g.
-        #   root: WARNING[4], INFO[38]
-        # Any loggername that is missing is not checked, any logging level that is missing is expected to have 0 messages
-        ff = configSection.get('expectedLoggingMessageCounts', '').splitlines()
-        loggerdefs = filter(lambda bg: (len(bg) != 0), ff)
-        for loggerdef in loggerdefs:
-            items = loggerdef.split(":")
-            if len(items) == 2:
-                loggerName = items[0].strip()
-                leveldefs = items[1].strip() # a comma separated list of levelname[count]
-                if loggerName == configlogger.name:
-                    self.config_handler.checkCounts(loggerName,leveldefs)
-                elif loggerName == logging.getLogger().name:
-                    self.root_handler.checkCounts(loggerName,leveldefs)
-                else:
-                    print(f"Invalid expectedLoggingMessageCounts logger name, entry ignored: {loggerdef}")
-            else:
-                print(f"Invalid expectedLoggingMessageCounts entry ignored: {loggerdef}")
 
     def print_summary(self):
         print("Total message counts, including messages suppressed by logger configuration")

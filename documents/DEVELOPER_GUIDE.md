@@ -17,6 +17,9 @@ Prepare the [source environment](../README.md#install), then follow the
 [test workflow](../tests/README.md#running-tests). Run commands from the repository root.
 
 The public entry point is `convertMcf(...)` in [cewe2pdf.py](../cewe2pdf.py).
+Its failure contract is described under [conversion failures](#conversion-failures).
+Applications drawing repeated previews can use the
+[prepared-rendering interface](#prepared-rendering-interface).
 For an initial code reading, follow `conversion/albumConversionSession.py`, `conversion/conversionSetup.py`,
 `conversion/ceweInfo.py`, `conversion/cewePageResolver.py`, then `conversion/pages.py`, `backgrounds/rendering.py`, and `conversion/pageElements.py`.
 
@@ -42,7 +45,11 @@ flowchart TD
     Index --> PDF
 ```
 
-`AlbumConversionSession` is the lifetime boundary. It prepares the album, creates and saves the ReportLab canvas, owns temporary files and diagnostic counters, and cleans those resources up even when rendering fails. Do not add conversion-time mutable globals: one Python process may convert several albums.
+`AlbumConversionSession` owns one batch conversion's diagnostics, PDF saving and
+final processing. It uses `PreparedAlbum` for resource preparation and the same
+`PreparedRender` page drawing available to embedding applications. Both owners
+release their resources on failure. Do not add conversion-time mutable globals:
+one Python process may convert several albums.
 
 `conversion.pageElements.processElements` owns a page-scoped photo preparation batch.
 `images.preparation` crops, resizes and encodes eligible photos using a bounded
@@ -59,7 +66,8 @@ MCFX extraction is shared by conversion and the standalone
 paths and the single main document, strips only that document's trailing binary
 padding and reads one resource BLOB at a time. It raises ordinary exceptions and
 does not change cwd. The `mcfx.unpackMcfx` compatibility wrapper retains the
-converter's timestamp cache, temporary-directory ownership and exit-on-error API.
+converter's timestamp cache and temporary-directory ownership, translating archive
+errors into `ConversionError` rather than exiting the caller's process.
 The utility requires a new output directory and has no PDF/rendering dependencies.
 
 ### Data ownership
@@ -70,8 +78,96 @@ The utility requires a new output directory and has no PDF/rendering dependencie
 | `RenderContext` | Drawing settings and shared resources passed to renderers: unit scale, resolutions, image settings, clip art/passepartout locations, and line scales. |
 | `ConversionState` | Mutable per-run caches, missing-resource reports, font and character substitutions, font character maps, unsupported-character diagnostics, temporary files, and diagnostic counters. |
 | `AlbumIndex` | Optional mutable index data, deliberately separate from general state. |
+| `PreparedAlbum` | Fixed setup, reusable resource/character-map caches, and owned MCFX extraction until closed. |
+| `PreparedRender` | One snapshot's state, index entries and temporary images through canvas saving; fresh by default. |
 
 MCF geometry is in tenths of a millimetre; ReportLab geometry is in points. `RenderContext.mcf_to_reportlab` is the conversion factor. Area renderers translate to the area centre, rotate, then draw around `(0, 0)`.
+
+### Prepared-rendering interface
+
+Import the concrete module
+[`conversion.preparedRendering`](../conversion/preparedRendering.py). This
+interface produces PDFs and recognition metadata; the application owns PDF
+rasterisation, UI scheduling, cancellation between requests and persistent caches.
+It introduces no Qt dependency.
+
+```python
+from copy import deepcopy
+from dataclasses import replace
+from conversion.preparedRendering import PreparedAlbum
+
+with PreparedAlbum("album.mcf") as album:
+    context = replace(album.context, image_resolution=150, geo_links_enabled=False)
+    first = album.render_page(2, context=context)
+    # first.pdf_bytes can be opened by a PDF reader directly from memory.
+    # first.index_entries and first.index_configuration belong to this result.
+
+    edited_root = deepcopy(album.setup.fotobook)
+    # Apply the host application's edits to this snapshot.
+    updated = album.render_page(2, root=edited_root, context=context)
+    spreads = album.render_pdf([2, 4], keep_double_pages=True)
+```
+
+Preparation follows the existing cwd/album INI merge and resource-discovery rules;
+it does not change cwd. Discovered resource and font paths are anchored at
+preparation time so subsequent host cwd changes do not redirect rendering.
+`source_directory` defaults to the original MCF directory (the extracted directory
+for MCFX). Supply another directory when a snapshot refers to a different media
+tree. The source root and snapshot XML are not modified. A snapshot changing the
+product type requires another prepared album.
+
+`render_page` accepts a positive editable page number or `"front"`/`"back"` for
+individual album cover faces. Explicit cover previews can include empty artwork,
+which batch conversion deliberately omits. Supply `cover=element` from the
+snapshot if multiple cover records make the intended empty cover ambiguous.
+`render_pdf` accepts the same `PageSelection`/integer-list values as `convertMcf`;
+double-page selection retains the existing spread rules. Calendars and Photo
+Pairs use their native page interpretation through that method.
+
+`RenderedPdf` contains independent `pdf_bytes`, a `page_labels` tuple, detached
+`index_entries` and `index_configuration` dictionaries. Metadata includes the
+effective index configuration, recognition definitions and bookmark title.
+Every ordinary render gets fresh index entries, failures, temporary files and
+per-render warning suppression. Resource catalogues and font character maps are
+reused; `passepartout_catalogue` returns a copy of the lazily built catalogue.
+Do not change prepared configuration or installed resources in place: close and
+prepare again after such changes. Optional HEIF registration is shared with
+normal conversion and does not require importing the CLI.
+
+For a caller-owned ReportLab canvas, keep the rendering context open until saving:
+
+```python
+with PreparedAlbum("album.mcf") as album:
+    with album.rendering(root=edited_root) as drawing:
+        drawing.draw_pages(pdf_canvas, [2, 3])
+        pdf_canvas.save()
+```
+
+`RenderContext.from_setup` supplies the common defaults; use `dataclasses.replace`
+for request-specific settings. `output_file_name` supplies the logical output
+identity used to recognise old index images, even for an in-memory PDF. Advanced
+batch callers may supply their existing `state` and `process_elements` callback;
+normal applications should omit them.
+
+Only one operation may be active per prepared album. Rendering is serial within
+that operation apart from the existing bounded photo preparation. This is not a
+thread-safety guarantee for ReportLab's process-wide font registry; keep independent
+GUI rendering processes as application policy. Keep one prepared font environment
+per worker: preparing another album with different font mappings can replace global
+registrations, requiring the earlier environment to be prepared again. Closed
+operations cannot draw again.
+Temporary images are released after saving (or on error); owned extraction survives
+all page jobs until `PreparedAlbum.close()`. Caller-supplied extraction directories
+are retained. Closing twice is harmless.
+
+Failed page drawing raises `ConversionError` instead of returning a successful
+preview with partial index metadata. Batch conversion alone uses
+`draw_pages(..., allow_partial=True)`, saves the best-effort file, then calls the
+shared failure check. In-memory output does not perform final index merging,
+web-link postprocessing or PDF page-label installation. Those remain the full
+`convertMcf` session's responsibilities; returned metadata is available to the host.
+See [prepared-rendering tests](../tests/testPreparedRendering/test_preparedRendering.py)
+for pixel equivalence, edited snapshots, resource reuse and lifecycle checks.
 
 ## Product and page interpretation
 
@@ -143,6 +239,11 @@ defines INI merge order, additional-font lookup, and system-font options.
 Use the same loading mechanisms for installed and portable test resources; missing
 CEWE resources should generate ordinary lookup diagnostics rather than a second rendering pipeline.
 
+Passepartout discovery scans XML recursively within the configured resource roots.
+Those trees may also contain unrelated XML with ordinary MCF `<decoration/>`
+elements. Entries without a resource `type` are skipped so they cannot interrupt
+discovery of valid passepartouts.
+
 ### Missing-character handling
 
 The `[MissingCharacterHandling]` section is loaded during conversion setup.
@@ -167,6 +268,40 @@ the INI syntax and examples.
 
 ## Logging and diagnostics
 
+### Conversion failures
+
+`convertMcf(...)` returns `True` after successful PDF saving and final processing.
+Invalid page selections retain their existing `False` result. Expected fatal input,
+archive and output failures raise
+[`ConversionError`](../conversion/errors.py); unexpected exceptions may also propagate.
+Reusable conversion code does not call `sys.exit()`. The command-line boundary logs
+failures and returns exit status 1; successful conversion returns 0. Explorer mode
+shows an error message instead of a success notification.
+
+`conversion.pages.processPages` continues after individual rendering exceptions,
+recording immutable `PageFailure` values in `ConversionState.failed_pages`. These
+contain the resolved `page_number`, actual XML `mcf_page_number` (or `None`),
+rendering `page_type`, exception `error_type` and `message`. The function retains
+its page-label return value, so direct page-rendering callers must inspect the
+state for failures.
+
+After page failures, the session attempts to save a best-effort PDF and then raises
+`ConversionError`. Its `failed_pages` tuple identifies the failed operations, and
+`output_file_name` identifies a successfully saved primary PDF. Such output may
+contain missing or partially drawn pages. Index merging, links and page labels are
+skipped because destinations cannot be trusted. A save failure does not proceed
+to final processing; a final-processing failure also raises and identifies the
+saved primary PDF. These paths are covered by
+[failure tests](../tests/testConversionFailures/test_conversionFailures.py).
+
+Font substitutions, unavailable optional resources and other existing warnings
+retain their rendering policies; logged warnings alone do not make conversion fail.
+Temporary images, unpacked MCFX folders and log handlers are released on failure,
+including errors during session entry or preparation. Checking access to an existing
+output PDF does not truncate it; a subsequent save can still fail or overwrite it.
+
+### Diagnostic loggers
+
 `infrastructure/extraLoggers.py` defines named loggers:
 
 - `cewe2pdf.mustsee` — short, user-visible conversion facts such as the product diagnostic and rendered side.
@@ -178,6 +313,12 @@ the INI syntax and examples.
 Explorer automatic mode writes `<album>.mcf.log` or `<album>.mcfx.log` beside the album. It attaches the automatic file handler to all named loggers that do not propagate, including `page_rendering`, so the same trace is retained after Explorer closes the console.
 
 Use `mustsee` for important conversion facts, ordinary `logging` for general diagnostics, and a specialised named logger only for a coherent optional trace. Avoid adding high-volume detail to `mustsee`.
+
+`ConversionMessageCounters` counts messages for each conversion and prints totals
+by severity for `root` and `cewe2pdf.config` before detaching its handlers.
+There is no expected-count comparison. Legacy `expectedLoggingMessageCounts`
+entries are ignored; failure status is determined by the conversion failure
+contract rather than by changes in diagnostic totals.
 
 ## Tests and approved output
 
