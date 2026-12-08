@@ -1,6 +1,10 @@
 # Developer guide
 
-This guide is for contributors working on the converter. It describes the current source layout, rendering model, and test workflow. User installation, command-line options, CEWE-resource configuration, and the standalone executable are documented in [README.md](../README.md).
+This guide is for contributors working on cewe2pdf, both as an MCF(X)-to-PDF
+converter and as a renderer used inside other applications. It describes the
+source layout, rendering model and test workflow. User installation, command-line
+options, CEWE-resource configuration and the standalone executable are documented
+in [README.md](../README.md).
 
 The converter is a careful interpretation of an undocumented CEWE format. A small, well-tested change based on an MCF fixture is usually preferable to a large theoretical rewrite.
 
@@ -16,40 +20,117 @@ see [rendering optimisation research](RENDERING_OPTIMISATION.md).
 Prepare the [source environment](../README.md#install), then follow the
 [test workflow](../tests/README.md#running-tests). Run commands from the repository root.
 
-The public entry point is `convertMcf(...)` in [cewe2pdf.py](../cewe2pdf.py).
-Its failure contract is described under [conversion failures](#conversion-failures).
-Applications drawing repeated previews can use the
-[prepared-rendering interface](#prepared-rendering-interface).
-For an initial code reading, follow `conversion/albumConversionSession.py`, `conversion/conversionSetup.py`,
-`conversion/ceweInfo.py`, `conversion/cewePageResolver.py`, then `conversion/pages.py`, `backgrounds/rendering.py`, and `conversion/pageElements.py`.
+Read [the two uses of the rendering code](#two-uses-of-the-same-rendering-code)
+before following either entry point. The batch conversion entry point is
+`convertMcf(...)` in [cewe2pdf.py](../cewe2pdf.py); its failure contract is described
+under [conversion failures](#conversion-failures). Applications drawing repeated
+previews use the [prepared-rendering interface](#prepared-rendering-interface).
+For an initial code reading, follow `conversion/albumConversionSession.py`,
+`conversion/preparedRendering.py`, `conversion/conversionSetup.py`,
+`conversion/ceweInfo.py`, `conversion/cewePageResolver.py`, then
+`conversion/pages.py`, `backgrounds/rendering.py` and `conversion/pageElements.py`.
 
 ## Conversion model
 
-Ordinary text spans inherit inline font and colour properties from their
-paragraph and body before their own overrides are applied. Qt rich text may
-store a subtitle's font only on its paragraph, with colour on the child span.
+### Two uses of the same rendering code
+
+The primary purpose of cewe2pdf is to turn an MCF(X) document into a finished PDF.
+It also provides rendering to other applications. Both uses share resource
+preparation, MCF interpretation and the code that draws each page.
+
+1. **Finished PDF conversion (the primary use).** A command-line or Explorer
+   request calls `convertMcf(...)`. Its `AlbumConversionSession` prepares the
+   resources, draws all requested pages, saves a PDF file and completes
+   album-level work such as index merging, web links and PDF page labels. The
+   session owns this conversion from start to finish.
+2. **Rendering for another application (the secondary use).** An application,
+   such as an album editor, keeps a `PreparedAlbum` open while the user works.
+   The host maintains the editable XML as the user makes changes. It prepares
+   fonts and resources once, then repeatedly renders selected pages from stable
+   snapshots of its current XML, including unsaved edits. It receives PDF bytes,
+   page labels and index metadata. The host application turns those PDFs into
+   preview images and owns display, request scheduling, cancellation checkpoints
+   and persistent caches.
 
 ```mermaid
 flowchart TD
-    Input[MCF or MCFX] --> Setup[prepareConversion]
-    Setup --> Resources[INI, CEWE resources, fonts and calendar data]
-    Resources --> Session[AlbumConversionSession]
-    Session --> Product[ProductInfo.pdfStyleFromMcf]
-    Product --> Resolver[resolvePages]
-    Resolver --> Page[conversion/pages.py]
-    Page --> Background[backgrounds/rendering.py]
-    Page --> Areas[conversion/pageElements.py]
-    Areas --> Specialists[images, texts, clip art, calendars and decorations]
-    Specialists --> PDF[ReportLab PDF canvas]
-    Session --> Index[optional album index]
-    Index --> PDF
+    Host["Host application<br/>for example,<br/>an album editor"]
+    Batch["Single Shot<br/>Conversion<br/>(cewe2pdf AlbumConversionSession)"]
+    %% The extra dash aligns the entry boxes despite the longer XML-snapshot path.
+    Batch ---> Prepared
+    Host -->|Apply committed edits| Document["Host-owned live XML document"]
+    Host -->|Prepare once| Prepared
+    Document -->|Copy current revision| Snapshot["Stable rendering snapshot"]
+    Snapshot --> Drawing
+    Prepared["PreparedAlbum<br/>MCF(X), configuration, fonts and resources"] --> Drawing
+    Drawing["PreparedRender<br/>current XML snapshot and requested pages"] --> Pages
+    Pages["Shared product/page interpretation<br/>and page rendering"] --> Areas
+    Areas["Shared backgrounds and area renderers<br/>images, text, clip art, calendars and decorations"] --> Canvas
+    %% Match the top-level sides: application left, single shot conversion right.
+    Canvas["ReportLab PDF drawing"] -->|Application request| Result
+    Canvas -->|Single shot conversion| Finalise
+    Result["PDF bytes and metadata<br/>Host rasterises, displays<br/>and caches previews"]
+    Finalise["Save PDF and complete album-level output"] --> Finished["Finished PDF file"]
+    Result --> Host
 ```
 
-`AlbumConversionSession` owns one batch conversion's diagnostics, PDF saving and
-final processing. It uses `PreparedAlbum` for resource preparation and the same
-`PreparedRender` page drawing available to embedding applications. Both owners
-release their resources on failure. Do not add conversion-time mutable globals:
-one Python process may convert several albums.
+`AlbumConversionSession` uses `PreparedAlbum` and `PreparedRender` internally;
+application previews use that same drawing path. A change to background fitting,
+text layout, image masks or shadows therefore affects both conversion output and
+application previews. The different callers determine resource lifetime and what
+happens around the drawing. For example, an in-memory page request collects index
+entries but does not perform the batch session's final index merging, web-link
+postprocessing or PDF page-label installation.
+
+### The host owns the editable XML
+
+In an editor, the host owns the working XML document and updates it to represent
+the user's committed edits: moving a photograph, changing its frame, editing text
+and so on. It also owns undo/redo and saving those edits to MCF(X). Temporary UI
+feedback, such as a drag outline, can be separate; the XML supplied for a native
+preview must describe the album appearance that the preview is meant to show.
+
+Before requesting a render, the host makes a stable snapshot of that document.
+It can pass a copied lxml root directly, or let its worker read a private MCF
+snapshot and pass the parsed root. The host keeps that snapshot unchanged until
+the render completes and supplies the media location through `source_directory`
+when it differs from the prepared album's location. Further edits update the
+host's live document and produce another snapshot for the next request. The host
+also tracks which document revision a result belongs to, so an older result does
+not replace a newer preview.
+
+`PreparedAlbum` retains the XML loaded during preparation as its default input.
+It does not automatically follow edits in the host's working tree or reread the
+original MCF on each request. Pass the latest snapshot as `root=` to `render_page`,
+`render_pdf` or `rendering`; omitting it uses the initially loaded XML. Prepared
+fonts and resources can still be reused across these different snapshots.
+
+The flow is **user edit -> host updates XML -> stable snapshot -> renderer ->
+PDF and metadata -> host displays preview**. The renderer reads the supplied XML
+without modifying it. It returns drawing results and metadata; updating the live
+document, reconciling it with the UI and saving it remain the host's responsibilities.
+
+### Changes affect both uses
+
+Keep the application use in mind even when working on a batch-conversion feature.
+Shared rendering code can be called repeatedly in a long-lived process, with a
+new XML snapshot each time, without starting the CLI or writing an output PDF
+file. Preserve that use when changing setup, resource discovery, drawing or
+cleanup. Keep album-level final processing in the conversion session and preview
+UI policy in the host application.
+
+Reuse fixed resources while isolating each request's mutable diagnostics, index
+entries and temporary images. In particular, rendering one page must not leak
+failures or index entries into the next request, modify the caller's source XML
+or release media still owned by the prepared album. Do not add conversion-time
+mutable globals: one Python process may handle several albums or repeated previews.
+
+Check both uses when changing shared code. Existing album regressions check the
+finished PDFs; the [prepared-rendering tests](../tests/testPreparedRendering/test_preparedRendering.py)
+also check matching pixels, edited snapshots, resource reuse, independent request
+state and cleanup after failure. Review those checks even when a change leaves
+batch output unchanged. The [interface details](#prepared-rendering-interface)
+below describe the ownership and failure contracts.
 
 `conversion.pageElements.processElements` owns a page-scoped photo preparation batch.
 `images.preparation` crops, resizes and encodes eligible photos using a bounded
@@ -74,6 +155,7 @@ The utility requires a new output directory and has no PDF/rendering dependencie
 
 | Object | Owns |
 | --- | --- |
+| Host application | Editable XML model, undo/redo, saving edits, stable render snapshots and matching preview results to document revisions. |
 | `ConversionSetup` | Parsed MCF, merged configuration, resolved resource locations, registered fonts, line scales, and calendar data. These are normally fixed after setup. |
 | `RenderContext` | Drawing settings and shared resources passed to renderers: unit scale, resolutions, image settings, clip art/passepartout locations, and line scales. |
 | `ConversionState` | Mutable per-run caches, missing-resource reports, font and character substitutions, font character maps, unsupported-character diagnostics, temporary files, and diagnostic counters. |
@@ -97,15 +179,17 @@ from dataclasses import replace
 from conversion.preparedRendering import PreparedAlbum
 
 with PreparedAlbum("album.mcf") as album:
+    # The host owns this working document and applies committed user edits to it.
+    document_root = deepcopy(album.setup.fotobook)
     context = replace(album.context, image_resolution=150, geo_links_enabled=False)
-    first = album.render_page(2, context=context)
+    first = album.render_page(2, root=deepcopy(document_root), context=context)
     # first.pdf_bytes can be opened by a PDF reader directly from memory.
     # first.index_entries and first.index_configuration belong to this result.
 
-    edited_root = deepcopy(album.setup.fotobook)
-    # Apply the host application's edits to this snapshot.
-    updated = album.render_page(2, root=edited_root, context=context)
-    spreads = album.render_pdf([2, 4], keep_double_pages=True)
+    # After the host has applied further edits to document_root, render a fresh copy.
+    snapshot = deepcopy(document_root)
+    updated = album.render_page(2, root=snapshot, context=context)
+    spreads = album.render_pdf([2, 4], root=deepcopy(document_root), keep_double_pages=True)
 ```
 
 Preparation follows the existing cwd/album INI merge and resource-discovery rules;
@@ -218,6 +302,10 @@ does not reorder the areas. The audited fixtures use nondecreasing z-values.
 See the [drawing-order audit](CodexAnalysis/MCF_DATA_AUDIT.md#drawing-order) before changing
 this assumption. Keep it a coordinator: put feature-specific
 interpretation and drawing in the appropriate package whenever possible.
+
+Ordinary text spans inherit inline font and colour properties from their
+paragraph and body before their own overrides are applied. Qt rich text may
+store a subtitle's font only on its paragraph, with colour on the child span.
 
 `fonts/character_support.py` checks whether the actual registered font face
 supports each character in a text span. It handles configured character

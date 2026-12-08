@@ -10,7 +10,7 @@ import logging
 import PIL
 from reportlab.lib.utils import ImageReader
 
-from backgrounds.colouring import getBackgroundRecolouring, recolourBackground
+from backgrounds.colouring import getBackgroundHueAndFading, applyBackgroundHueAndFading
 from conversion.ceweInfo import ProductInfo
 from conversion.conversionState import ConversionState
 from conversion.pageTypes import PageProcessingType
@@ -109,7 +109,7 @@ def _drawBackground(backgroundTags, state: ConversionState, backgroundLocations,
 
     bg = backgroundTag.get('designElementId')
     _reportUnsupportedBackgroundAttributes(backgroundTag)
-    recolouring = getBackgroundRecolouring(backgroundTag)
+    recolouring = getBackgroundHueAndFading(backgroundTag)
     try:
         bgPath = findFileInDirs([bg + '.bmp', bg + '.webp', bg + '.jpg'],
                                 backgroundLocations)
@@ -132,7 +132,7 @@ def _drawBackground(backgroundTags, state: ConversionState, backgroundLocations,
                 image = _cropBackgroundToArea(
                     image, areaWidth, areaHeight, backgroundTag.get('alignment'))
         if recolouring is not None:
-            image = recolourBackground(image, *recolouring)
+            image = applyBackgroundHueAndFading(image, *recolouring)
         memFileHandle = BytesIO()
         image.save(memFileHandle, 'jpeg')
         memFileHandle.seek(0)

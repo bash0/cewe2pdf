@@ -19,7 +19,7 @@ from testutils import configureTestImportPaths
 
 configureTestImportPaths(__file__)
 
-from backgrounds.colouring import getBackgroundRecolouring, recolourBackground
+from backgrounds.colouring import getBackgroundHueAndFading, applyBackgroundHueAndFading
 from backgrounds.rendering import processBackground
 from compare_pdf import ComparePDF, ShowDiffsStyle
 from cewe2pdf import convertMcf
@@ -48,7 +48,7 @@ def test_recolourTexture(hue, fading, saturationScale):
     source.putdata([(210, 120, 70), (80, 180, 220), (150, 150, 150),
         (255, 240, 245), (0, 0, 0)])
     originalBytes = source.tobytes()
-    result = recolourBackground(source, hue, fading)
+    result = applyBackgroundHueAndFading(source, hue, fading)
     assert result is not source
     assert source.tobytes() == originalBytes
     assert result.size == source.size
@@ -76,8 +76,8 @@ def test_recolourTexture(hue, fading, saturationScale):
 
 def test_hueWraparound():
     source = Image.new('RGB', (2, 2), (190, 120, 80))
-    assert recolourBackground(source, 0, 3).tobytes() == recolourBackground(source, 360, 3).tobytes()
-    assert recolourBackground(source, -30, 3).tobytes() == recolourBackground(source, 330, 3).tobytes()
+    assert applyBackgroundHueAndFading(source, 0, 3).tobytes() == applyBackgroundHueAndFading(source, 360, 3).tobytes()
+    assert applyBackgroundHueAndFading(source, -30, 3).tobytes() == applyBackgroundHueAndFading(source, 330, 3).tobytes()
 
 
 @pytest.mark.parametrize('hue, fading, previewColours', [
@@ -91,7 +91,7 @@ def test_matchesCeweTestStrips(hue, fading, previewColours):
     """Check each measured preset against its saturated/pale CEWE strip pair."""
     source = Image.new('RGB', (2, 1))
     source.putdata([(224, 0, 0), (224, 134, 134)])
-    result = recolourBackground(source, hue, fading)
+    result = applyBackgroundHueAndFading(source, hue, fading)
     # The book preview is JPEG-compressed and shaded; flat strip interiors
     # agree within four RGB levels, rather than being exact pixel references.
     for index, previewColour in enumerate(previewColours):
@@ -103,7 +103,7 @@ def test_alphaPreserved():
     source = Image.new('RGBA', (2, 1))
     source.putdata([(190, 120, 80, 0), (120, 80, 30, 123)])
     originalBytes = source.tobytes()
-    result = recolourBackground(source, 240, 5)
+    result = applyBackgroundHueAndFading(source, 240, 5)
     assert result.mode == 'RGBA'
     assert result.getchannel('A').tobytes() == source.getchannel('A').tobytes()
     assert source.tobytes() == originalBytes
@@ -112,7 +112,7 @@ def test_alphaPreserved():
 @pytest.mark.parametrize('hue, fading', [(0, 6), (float('nan'), 3)])
 def test_transformRejectsUnsupportedSettings(hue, fading):
     with pytest.raises(ValueError):
-        recolourBackground(Image.new('RGB', (1, 1)), hue, fading)
+        applyBackgroundHueAndFading(Image.new('RGB', (1, 1)), hue, fading)
 
 
 @pytest.mark.parametrize('attributes', [
@@ -122,15 +122,15 @@ def test_transformRejectsUnsupportedSettings(hue, fading):
 ])
 def test_unsupportedRecolouringWarns(attributes, caplog):
     with caplog.at_level(logging.WARNING):
-        assert getBackgroundRecolouring(backgroundTag(**attributes)) is None
+        assert getBackgroundHueAndFading(backgroundTag(**attributes)) is None
     assert 'using the original background image' in caplog.text
 
 
 def test_explicitZeroIsDifferentFromMissingSettings(caplog):
-    assert getBackgroundRecolouring(backgroundTag(designElementId='6480')) is None
-    assert getBackgroundRecolouring(backgroundTag(designElementId='6480', hue='0', fading='0')) == (0, 0)
+    assert getBackgroundHueAndFading(backgroundTag(designElementId='6480')) is None
+    assert getBackgroundHueAndFading(backgroundTag(designElementId='6480', hue='0', fading='0')) == (0, 0)
     source = Image.new('RGB', (1, 1), (0, 224, 0))
-    assert recolourBackground(source, 0, 0).getpixel((0, 0)) == (224, 0, 0)
+    assert applyBackgroundHueAndFading(source, 0, 0).getpixel((0, 0)) == (224, 0, 0)
     assert source.getpixel((0, 0)) == (0, 224, 0)
     assert not caplog.records
 

@@ -6,7 +6,7 @@ from math import isfinite
 from PIL import Image
 
 
-def getBackgroundRecolouring(backgroundTag):
+def getBackgroundHueAndFading(backgroundTag):
     """Return a validated (hue, fading) pair, or retain the original image.
 
     Explicit MCF colour settings request recolouring regardless of the design
@@ -36,7 +36,7 @@ def getBackgroundRecolouring(backgroundTag):
     return None
 
 
-def recolourBackground(image, hue, fading):
+def applyBackgroundHueAndFading(image, hue, fading):
     """Replace hue, scale source saturation and preserve the source HSV value.
 
     The synthetic 6480 preview retains grey pixels and the saturation ratio
