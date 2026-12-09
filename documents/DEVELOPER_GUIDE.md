@@ -227,9 +227,11 @@ with PreparedAlbum("album.mcf") as album:
         pdf_canvas.save()
 ```
 
-`RenderContext.from_setup` supplies the common defaults; use `dataclasses.replace`
-for request-specific settings. `output_file_name` supplies the logical output
-identity used to recognise old index images, even for an in-memory PDF. Advanced
+`RenderContext.from_setup` owns the common defaults, including LANCZOS image
+resampling; the batch session does not forward a second hard-coded filter.
+Use `dataclasses.replace` for request-specific settings. `output_file_name`
+supplies the logical output identity used to recognise old index images, even for
+an in-memory PDF. Advanced
 batch callers may supply their existing `state` and `process_elements` callback;
 normal applications should omit them.
 

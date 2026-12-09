@@ -98,7 +98,7 @@ def test_automaticSessionWritesAllUserVisibleLoggers():
     with TemporaryDirectory() as temporaryDirectory:
         albumName = Path(temporaryDirectory) / 'example.mcf'
         session = AlbumConversionSession(
-            str(albumName), False, None, None, None, None, 1, 86, None,
+            str(albumName), False, None, None, None, None, 1, 86,
             automaticWindows=True)
 
         session._startAutomaticLog()
@@ -122,7 +122,7 @@ def test_automaticSessionDoesNotDuplicatePropagatingLoggers():
         with TemporaryDirectory() as temporaryDirectory:
             albumName = Path(temporaryDirectory) / 'example.mcf'
             session = AlbumConversionSession(
-                str(albumName), False, None, None, None, None, 1, 86, None,
+                str(albumName), False, None, None, None, None, 1, 86,
                 automaticWindows=True)
             session._startAutomaticLog()
             configlogger.warning('propagating configuration diagnostic')

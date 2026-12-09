@@ -35,9 +35,10 @@ class AlbumConversionSession:
     when the conversion exits early.
     """
 
-    def __init__(self, albumName, keepDoublePages, pageNumbers, mcfxTmpDir,
-                 appDataDir, outputFileName, mcfToReportlab, imageQuality,
-                 pilAntialias, automaticWindows=False):
+    def __init__(
+        self, albumName, keepDoublePages, pageNumbers, mcfxTmpDir,
+        appDataDir, outputFileName, mcfToReportlab, imageQuality, automaticWindows=False
+    ):
         self.album_name = albumName
         self.keep_double_pages = keepDoublePages
         self.page_numbers = PageSelection.from_value(pageNumbers)
@@ -46,7 +47,6 @@ class AlbumConversionSession:
         self.output_file_name = outputFileName
         self.mcf_to_reportlab = mcfToReportlab
         self.image_quality = imageQuality
-        self.pil_antialias = pilAntialias
         self.automatic_windows = automaticWindows
         self.automatic_log_file_name = None
         self.automatic_log_handler = None
@@ -145,7 +145,7 @@ class AlbumConversionSession:
             app_data_dir=self.app_data_dir, automatic_windows=self.automatic_windows, state=self.state)
         self.setup = self.prepared_album.setup
         context = RenderContext.from_setup(self.setup, mcf_to_reportlab=self.mcf_to_reportlab,
-            image_quality=self.image_quality, image_resampling_filter=self.pil_antialias)
+            image_quality=self.image_quality)
         with self.prepared_album.rendering(keep_double_pages=self.keep_double_pages,
                 context=context, output_file_name=self.output_file_name, state=self.state,
                 process_elements=processElements) as rendering:

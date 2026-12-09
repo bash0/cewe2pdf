@@ -70,7 +70,6 @@ if __name__ == '__main__' and len(sys.argv) == 2 and sys.argv[1] == '--version':
 # a program version from a standalone executable.
 # pylint: disable=wrong-import-position,wrong-import-order
 import logging
-import logging.config
 
 import os.path
 import os
@@ -78,12 +77,7 @@ import os
 import argparse  # to parse arguments
 
 import reportlab.lib.pagesizes
-# from reportlab.pdfbase.pdfmetrics import stringWidth as _stringWidth
-# from reportlab.lib.styles import getSampleStyleSheet
 
-import PIL
-
-from packaging.version import parse as parse_version
 from conversion.albumConversionSession import AlbumConversionSession
 from conversion.errors import ConversionError
 from conversion.pageElements import processElements
@@ -92,8 +86,6 @@ from infrastructure.windowsIntegration import (
     confirmInstallation, installWindowsIntegration, isExplorerLaunch,
     isWindowsFrozenExecutable,
     showMessage, uninstallWindowsIntegration)
-
-pil_antialias = PIL.Image.Resampling.LANCZOS
 
 if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
     # Running in a PyInstaller bundle, ref https://pyinstaller.org/en/stable/runtime-information.html#run-time-information
@@ -130,8 +122,7 @@ def convertMcf(albumname, keepDoublePages: bool, pageNumbers=None, mcfxTmpDir=No
     """
     with AlbumConversionSession(
             albumname, keepDoublePages, pageNumbers, mcfxTmpDir, appDataDir,
-            outputFileName, mcf2rl, image_quality, pil_antialias,
-            automaticWindows) as session:
+            outputFileName, mcf2rl, image_quality, automaticWindows) as session:
         return session.render(processElements)
 
 
