@@ -9,6 +9,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from infrastructure.programversion import PROGRAM_VERSION as PROGRAM_VERSION_FROM_SOURCE
 from infrastructure.versionInfo import (PROGRAM_VERSION, getGitBuildIdentification,
+                                        getDetailedVersionInformationText,
                                         getVersionInformationText,
                                         logVersionInformation)
 
@@ -52,6 +53,11 @@ def test_get_version_information_text():
                return_value=gitBuildIdentification):
         assert getVersionInformationText() == (
             f"cewe2pdf version {PROGRAM_VERSION}; Git identification: {gitBuildIdentification}")
+        report = getDetailedVersionInformationText().splitlines()
+        assert report[0] == getVersionInformationText()
+        assert report[1].startswith(f'Python: {sys.version.split()[0]} (')
+        assert report[2].startswith('Platform: ')
+        assert report[3:] == [f'Python environment: {sys.prefix}', f'Executable: {sys.executable}']
 
 
 def test_log_version_information_with_git_build_identification():
