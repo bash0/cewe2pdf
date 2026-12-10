@@ -1,6 +1,8 @@
 """Program version and optional Git build identification."""
 
 import subprocess
+import os
+import sys
 from pathlib import Path
 from .extraLoggers import mustsee
 from .programversion import PROGRAM_VERSION
@@ -44,3 +46,23 @@ def getVersionInformationText():
 def logVersionInformation():
     """Log the user-facing version and Git provenance when it is available."""
     mustsee.info(getVersionInformationText())
+
+
+def getDetailedVersionInformationText():
+    """Describe this running interpreter/bundle without importing rendering libraries."""
+    environment = 'Conda' if (Path(sys.prefix) / 'conda-meta').is_dir() else sys.implementation.name
+    mode = 'EXE' if getattr(sys, 'frozen', False) else 'Python source'
+    bits = 64 if sys.maxsize > 2**32 else 32
+    system = sys.platform
+    # Avoid platform.platform()/uname(): Windows implementations can query WMI.
+    # These direct OS facts are sufficient to identify the runtime for support.
+    if sys.platform == 'win32':
+        windows = sys.getwindowsversion()
+        system = f'Windows (kernel {windows.major}.{windows.minor}.{windows.build})'
+    elif hasattr(os, 'uname'):
+        system = f'{os.uname().sysname} {os.uname().release}'
+    return '\n'.join((getVersionInformationText(),
+        f'Python: {sys.version.split()[0]} ({environment}, {bits}-bit; {mode})',
+        f'Platform: {system}',
+        f'Python environment: {sys.prefix}',
+        f'Executable: {sys.executable}'))

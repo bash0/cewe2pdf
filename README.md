@@ -647,7 +647,7 @@ Run `python cewe2pdf.py --help` for the current arguments. Common options are:
 | `--outFile output.pdf` | Choose the output filename |
 | `--tmp-dir directory` | Choose the MCFX extraction directory |
 | `--appdata-dir directory` | Choose persistent application data storage |
-| `--version` | Show program version and available Git build identification |
+| `--version` | Show program/Git version, Python version, platform, environment and executable path |
 | `--install`, `--uninstall` | Manage the Windows executable's Explorer command; see the [build/integration guide](documents/build_a_compiled_version.md#windows-explorer-installation-and-use) |
 
 ### Selecting pages
