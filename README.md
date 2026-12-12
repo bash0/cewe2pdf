@@ -684,3 +684,8 @@ Source environment setup remains in [Install](#install).
 
 Follow the [test-output cleanup procedure](tests/README.md#cleaning-up-temporary-files).
 It owns the current discovery patterns and reviewed removal steps.
+
+## Use of cewe2pdf in other applications
+Parts of cewe2pdf can now be reused by other applications, including its rendering of CEWE album pages. One such application is a Styled Album Editor, a private companion project for adding and arranging content in existing CEWE albums. Text and photo styles, frames and clipart come from user-defined template albums, ensuring a consistent design throughout an album. Features include object grouping and alignment, visual page organisation, index-term editing and checking, and access to photographs’ geographic locations.
+
+CEWE remains responsible for initial album setup, final print review and ordering. The editor is not publicly distributed, but individual collaboration is welcome. If you are interested in contributing or exploring this approach, please contact [@AnEnglishmanInNorway](https://github.com/AnEnglishmanInNorway) about access.
