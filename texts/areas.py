@@ -26,9 +26,9 @@ from fonts.character_support import checkCharacterSupport
 from indexing.albumindex import AlbumIndex
 from .markup import (AddAlbumTextWithFontOverrides, AppendItemTextInStyle, AppendSpanEnd, AppendSpanStart,
                      CollectFontInfo, CollectItemFontFamily, CreateParagraphStyle,
-                     Dequote, GetUnscaledFontSize, IsBold, IsItalic, LeadingForExplicitLineHeight, createTextRunContext)
+                     Dequote, GetUnscaledFontSize, IsBold, IsItalic, LeadingForExplicitLineHeight, ParseInlineStyle, createTextRunContext)
 from .art import processTextArt
-from .backgrounds import getTextBackground
+from .backgrounds import getHtmlBackground, getTextBackground
 from .outlines import TextEffectsParagraph, getTextOutline
 from .tabs import getTabbedTextLine
 from .lists import processTextLists
@@ -467,8 +467,15 @@ def processTextParas(pdf_flowableList, forceLeading, paragraphText: str, additio
         unprocessed_children: set[Any], line_scales, state: ConversionState, albumIndex: AlbumIndex,
         available_text_width: float) -> tuple[Any, str]:
     htmlparas = body.findall(".//p")
+    baseParagraphStyle = pdf_styleN
+    hasParagraphBackground = any('background-color' in p.get('style', '') for p in htmlparas)
 
     for p in htmlparas:
+        # Flowables retain their style object. Give each paragraph its own
+        # background so a later paragraph cannot recolour earlier ones.
+        if hasParagraphBackground:
+            pdf_styleN = baseParagraphStyle.clone('cewe_paragraph',
+                backColor=getHtmlBackground(ParseInlineStyle(p.get('style', ''))))
         # Mark this paragraph as processed
         unprocessed_children.discard(p)
         maxfs = 0  # cannot use the bodyfs as a default, there may not actually be any text at body size
@@ -665,10 +672,8 @@ def processTextCore(pdf_flowableList, pdf_styleN, forceLeading, additional_fonts
 
     mcf2rl = context.mcf_to_reportlab
 
-    # for debugging the background colour may be useful, but it is not used in production
-    # since we started to use ColorFrame to colour the background, and it is thus left
-    # unset by CreateParagraphStyle
-    # pdf_styleN.backColor = reportlab.lib.colors.HexColor("0xFFFF00")
+    # ColorFrame owns the area background; individual paragraphs and runs may
+    # additionally carry HTML background colours.
     pdf_styleN.leading = bodyfs * fontScaleFactor
 
     # There may be multiple "index entry" paragraphs in the text area.

@@ -2,7 +2,24 @@
 
 import logging
 
+from reportlab.lib.colors import toColor
+
 from decorations.colorUtils import ReorderColorBytesMcf2Rl
+
+
+def getHtmlBackground(style):
+    """Read HTML/CSS colours independently of CEWE's area-wide ARGB format."""
+    value = style.get('background-color')
+    if value is None:
+        return None
+    try:
+        # ReportLab replaces its toColor class with a callable singleton;
+        # Pylint mistakes this instance call for construction of that class.
+        color = toColor(value)  # pylint: disable=too-many-function-args
+    except (ValueError, TypeError):
+        logging.warning(f'Ignoring invalid HTML text background colour {value!r}')
+        return None
+    return color if color.alpha != 0 else None  # pylint: disable=no-member
 
 
 def getTextBackground(area):

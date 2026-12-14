@@ -3,11 +3,12 @@
 from io import BytesIO
 import copy
 import logging
+import re
 
 import pymupdf
 from PIL import Image
 from reportlab.pdfgen import canvas
-from reportlab.platypus import Frame
+from reportlab.platypus import Frame, Paragraph
 
 from decorations.shadows import processDecorationShadow
 from decorations.colorFrame import ColorFrame
@@ -52,6 +53,20 @@ def renderTextSilhouette(drawText, width, height, resolution, expandBounds=False
     return image, (bounds.x0, bounds.y0, bounds.width, bounds.height)
 
 
+def _textShadowFlowables(flowables):
+    """Copy the laid-out text, removing only backgrounds from the shadow pass."""
+    shadowFlowables = copy.deepcopy(flowables)
+    for index, flowable in enumerate(shadowFlowables):
+        if isinstance(flowable, Paragraph) and (flowable.style.backColor or 'backcolor=' in flowable.text):
+            # A text shadow belongs to the glyphs, not the highlights.
+            # Reparse only highlighted paragraphs: wrapped fragment caches
+            # can retain background colours even after changing the style.
+            flowable.style.backColor = None
+            text = re.sub(r'\sbackcolor="[^"]*"', '', flowable.text)
+            shadowFlowables[index] = type(flowable)(text, flowable.style)
+    return shadowFlowables
+
+
 def drawTextShadow(
     pdf_flowableList, frameWidth, frameHeight,
     leftPad, bottomPad, rightPad,
@@ -75,8 +90,9 @@ def drawTextShadow(
     try:
         # Frame.addFromList consumes its input. Render a copy for the shadow,
         # leaving the original flowables for the normal text pass below.
+        shadowFlowables = _textShadowFlowables(pdf_flowableList)
         textImage, _ = renderTextSilhouette(
-            lambda shadowCanvas: Frame.addFromList(shadowFrame, copy.deepcopy(pdf_flowableList), shadowCanvas),
+            lambda shadowCanvas: Frame.addFromList(shadowFrame, shadowFlowables, shadowCanvas),
             frameWidth, frameHeight, context.image_resolution)
     except Exception:  # pylint: disable=broad-exception-caught
         logging.exception('Could not create text shadow silhouette')

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import sys
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import cv2
 from lxml import etree
@@ -14,6 +15,7 @@ import numpy
 import pymupdf
 from pikepdf import Pdf
 from reportlab.pdfgen.canvas import Canvas
+from reportlab.lib.styles import ParagraphStyle
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -26,6 +28,8 @@ from compare_pdf import ComparePDF, ShowDiffsStyle
 from cewe2pdf import convertMcf
 from images.areas import _resolveImagePath
 from images.qrcodes import drawVideoQrCode, loadQrCodeLinks, loadVideoOriginalNames
+from texts.outlines import TextEffectsParagraph
+from texts.shadows import drawTextShadow
 from testutils import getLatestResultFile
 
 
@@ -46,6 +50,24 @@ def tryToBuildBook(inputFile, outputFile, latestResultFile, expectedPages):
         assert any((image.Width, image.Height) == (808, 364) for image in images), 'Photograph omitted'
 
     with pymupdf.open(outputFile) as renderedPdf:
+        highlightedPage = renderedPdf[4]
+        assert 'highlighted span text' in highlightedPage.get_text()
+        assert 'Full paragraph with a light green background.' in highlightedPage.get_text()
+        backgrounds = highlightedPage.get_drawings()
+
+        def rectanglesOfColor(rgb):
+            return [drawing['rect'] for drawing in backgrounds if drawing['fill'] is not None
+                and all(abs(actual - expected / 255) < 0.001 for actual, expected in zip(drawing['fill'], rgb))]
+
+        yellow = rectanglesOfColor((255, 224, 102))
+        green = rectanglesOfColor((178, 242, 187))
+        assert yellow and green, 'HTML text backgrounds omitted'
+        assert max(rect.width for rect in green) > 2 * max(rect.width for rect in yellow)
+        assert min(rect.y0 for rect in green) > highlightedPage.search_for('Normal text')[0].y1
+        # The highlight must stop before the following normal words.
+        followingText = highlightedPage.search_for('and more normal')[0]
+        assert all(rect.x1 <= followingText.x0 for rect in yellow)
+
         videoLinks = [(page, link) for page in renderedPdf for link in page.get_links()
             if link.get('uri') == VIDEO_URL]
         assert len(videoLinks) == 1
@@ -142,6 +164,25 @@ def test_video_qr_placement_and_missing_warning(caplog):
         assert link['uri'] == VIDEO_URL
         assert link['from'].width > 150 * 72 / 254
         assert abs((link['from'].x0 + link['from'].x1) / 2 - 100) < 0.01
+
+
+def test_text_highlights_do_not_change_glyph_shadow():
+    """Background rectangles must not turn a text shadow into a solid panel."""
+    area = etree.fromstring(b'<area><decoration><shadow shadowEnabled="1"/></decoration></area>')
+    context = SimpleNamespace(image_resolution=72)
+    masks = []
+    for highlighted in (False, True):
+        style = ParagraphStyle('shadow', fontName='Helvetica', fontSize=10, leading=12,
+            backColor='#b2f2bb' if highlighted else None)
+        markup = '<font backcolor="#ffe066">highlight</font> rest' if highlighted else 'highlight rest'
+        paragraph = TextEffectsParagraph(markup, style)
+        paragraph.wrap(100, 60)  # Exercise already-built ReportLab fragment caches.
+        with patch('texts.shadows.processDecorationShadow') as engine:
+            drawTextShadow([paragraph], 100, 60, 0, 0, 0, 0,
+                area, 60, 100, 0, None, context, None)
+        masks.append(engine.call_args.kwargs['im'].getchannel('A'))
+    assert masks[0].getbbox() is not None
+    assert masks[0].tobytes() == masks[1].tobytes()
 
 
 if __name__ == '__main__':

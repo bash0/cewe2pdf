@@ -515,6 +515,14 @@ store its opacity in the `#AARRGGBB` background colour and/or in a decoration
 `alpha` attribute; cewe2pdf combines both values. This preserves translucent
 text panels over a page background while leaving the text opaque.
 
+HTML `background-color` on a text span highlights that run, including wrapped
+lines. A paragraph background fills its usable text width. These are separate
+from the area background and are preserved when rich text is pasted into CEWE.
+The renderer supports ordinary HTML colours, such as `#ffe066`, and transparent
+backgrounds. Invalid colours produce a warning and leave the text visible.
+Highlights do not form part of the glyph shadow. Highlighted paragraphs with
+tabs use the approximate-tab paragraph renderer described above.
+
 #### Text Art
 
 Curved Text Art follows circular or elliptical geometry, including its inside margin.
