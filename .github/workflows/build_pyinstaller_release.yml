@@ -30,3 +30,6 @@ jobs:
         ./dist/cewe2pdf --version
         ./dist/cewe2pdf --outFile tests/testEmptyPageOne/executable-smoke-linux.pdf tests/testEmptyPageOne/test_emptyPageOne.mcf
         test -f tests/testEmptyPageOne/executable-smoke-linux.pdf
+        # Verify the dynamically imported barcode modules through real QR output.
+        ./dist/cewe2pdf --outFile tests/test378plus/executable-smoke-linux.pdf tests/test378plus/test378plus.mcf
+        test -f tests/test378plus/executable-smoke-linux.pdf

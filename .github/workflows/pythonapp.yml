@@ -98,6 +98,13 @@ jobs:
         if (-not (Test-Path tests\testEmptyPageOne\executable-smoke.pdf)) {
           throw 'The standalone executable did not create executable-smoke.pdf'
         }
+        # Exercise QR generation as well as startup: ReportLab loads its
+        # barcode modules dynamically, outside PyInstaller's static analysis.
+        & .\dist\cewe2pdf.exe --outFile tests\test378plus\executable-smoke.pdf tests\test378plus\test378plus.mcf
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        if (-not (Test-Path tests\test378plus\executable-smoke.pdf)) {
+          throw 'The standalone executable did not create the QR-code smoke PDF'
+        }
 
   tag_successful_canonical_master:
 
