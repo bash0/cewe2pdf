@@ -28,7 +28,7 @@ from .markup import (AddAlbumTextWithFontOverrides, AppendItemTextInStyle, Appen
                      CollectFontInfo, CollectItemFontFamily, CreateParagraphStyle,
                      Dequote, GetUnscaledFontSize, IsBold, IsItalic, LeadingForExplicitLineHeight, ParseInlineStyle, createTextRunContext)
 from .art import processTextArt
-from .backgrounds import getHtmlBackground, getTextBackground
+from .backgrounds import getHtmlBackground, getTextBackground, setParagraphHighlightLimits
 from .outlines import TextEffectsParagraph, getTextOutline
 from .tabs import getTabbedTextLine
 from .lists import processTextLists
@@ -739,6 +739,10 @@ def processTextCore(pdf_flowableList, pdf_styleN, forceLeading, additional_fonts
             # I have never seen this happen, but check anyway
             logging.error('A set of paragraphs too wide for its frame. INTERNAL ERROR!')
             finalTotalWidth = neededTextWidth + leftPad + rightPad
+
+    # Background padding needs actual neighbouring glyph bounds, available
+    # only after all flowables have wrapped. This changes painting, not sizing.
+    setParagraphHighlightLimits(pdf_flowableList)
 
     # ReportLab and CEWE can differ by a fraction of a point in their font
     # metrics. Do not reduce the font merely to correct such an invisible

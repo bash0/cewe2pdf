@@ -522,6 +522,13 @@ The renderer supports ordinary HTML colours, such as `#ffe066`, and transparent
 backgrounds. Invalid colours produce a warning and leave the text visible.
 Highlights do not form part of the glyph shadow. Highlighted paragraphs with
 tabs use the approximate-tab paragraph renderer described above.
+Highlight height follows the resolved font's ascent and descent, with a small
+empirical allowance of extra height, split equally above and below. This
+extra allowance shares the actual gap between neighbouring text lines, protecting
+their ascenders and descenders. The last paragraph can keep its lower padding.
+It is controlled by `HTML_HIGHLIGHT_HEIGHT_SCALE` in `texts/backgrounds.py`.
+This improves the match to CEWE without changing the text layout; it remains dependent
+on font substitution and font metrics.
 
 #### Text Art
 

@@ -16,6 +16,9 @@ import pymupdf
 from pikepdf import Pdf
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.colors import HexColor
+from reportlab.pdfbase.pdfmetrics import getAscentDescent
+from reportlab.platypus import Paragraph
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -29,6 +32,7 @@ from cewe2pdf import convertMcf
 from images.areas import _resolveImagePath
 from images.qrcodes import drawVideoQrCode, loadQrCodeLinks, loadVideoOriginalNames
 from texts.outlines import TextEffectsParagraph
+from texts.backgrounds import HTML_HIGHLIGHT_HEIGHT_SCALE, setParagraphHighlightLimits
 from texts.shadows import drawTextShadow
 from testutils import getLatestResultFile
 
@@ -183,6 +187,84 @@ def test_text_highlights_do_not_change_glyph_shadow():
         masks.append(engine.call_args.kwargs['im'].getchannel('A'))
     assert masks[0].getbbox() is not None
     assert masks[0].tobytes() == masks[1].tobytes()
+
+
+def test_highlight_metrics_preserve_wrapped_mixed_size_text():
+    """Only rectangles change; check their bounds against actual glyph baselines."""
+    markup = ('<para autoLeading="max">plain first line: gyp<br/>'
+        '<font backcolor="#ffe066">highlighted words that wrap '
+        '<font size="18">Larger gyp</font> and more highlighted words</font></para>')
+    style = ParagraphStyle('metrics', fontName='Helvetica', fontSize=12, leading=20,
+        backColor=HexColor('#b2f2bb'))
+    output = BytesIO()
+    canvas = Canvas(output, pagesize=(240, 240))
+    for paragraphType in (Paragraph, TextEffectsParagraph):
+        paragraph = paragraphType(markup, style)
+        paragraph.wrap(180, 200)
+        originalStyle = paragraph.style
+        paragraph.drawOn(canvas, 20, 40)
+        assert paragraph.style is originalStyle  # Painting must restore its temporary style.
+        canvas.showPage()
+    canvas.save()
+    with pymupdf.open(stream=output.getvalue(), filetype='pdf') as document:
+        def lines(page):
+            return [line['spans'] for block in page.get_text('dict')['blocks'] for line in block['lines']]
+
+        original, adjusted = lines(document[0]), lines(document[1])
+        assert adjusted == original
+        assert len(adjusted) >= 3
+        bounds = []
+        for line in adjusted:
+            metrics = [(span['origin'][1], *getAscentDescent(span['font'], span['size'])) for span in line]
+            top = min(baseline - ascent for baseline, ascent, _descent in metrics)
+            bottom = max(baseline - descent for baseline, _ascent, descent in metrics)
+            # This allowance is deliberately tunable; test the painting
+            # geometry without duplicating its empirical value here.
+            padding = (bottom - top) * (HTML_HIGHLIGHT_HEIGHT_SCALE - 1) / 2
+            bounds.append((top - padding, bottom + padding))
+
+        rectangles = [drawing['rect'] for drawing in document[1].get_drawings() if drawing['fill']]
+        # The first rectangle is the full-width green block. Its outer edges
+        # follow the first/last padded metrics; inter-line space stays coloured.
+        assert abs(rectangles[0].y0 - bounds[0][0]) < 0.001
+        assert abs(rectangles[0].y1 - bounds[-1][1]) < 0.001
+        for rectangle in rectangles[1:]:
+            assert any(abs(rectangle.y0 - top) < 0.001 and abs(rectangle.y1 - bottom) < 0.001
+                for top, bottom in bounds[1:])
+        assert len(rectangles) > 2  # The highlight really did wrap.
+
+
+def test_bottom_highlight_padding_preserves_neighbouring_descenders():
+    """The final paragraph can extend below its allocation, but not over prior text."""
+    plain = ParagraphStyle('tight', fontName='Helvetica', fontSize=12, leading=12)
+    green = plain.clone('highlighted', backColor=HexColor('#b2f2bb'))
+    paragraphs = [TextEffectsParagraph('previous gyp', plain), TextEffectsParagraph('last gyp', green)]
+    for paragraph in paragraphs:
+        paragraph.wrap(180, 100)
+    setParagraphHighlightLimits(paragraphs)
+    output = BytesIO()
+    canvas = Canvas(output, pagesize=(200, 200))
+    origin = 100
+    for paragraph in paragraphs:
+        origin -= paragraph.height
+        paragraph.drawOn(canvas, 10, origin)
+    canvas.save()
+    with pymupdf.open(stream=output.getvalue(), filetype='pdf') as document:
+        page = document[0]
+        spans = [span for block in page.get_text('dict')['blocks']
+            for line in block['lines'] for span in line['spans']]
+        previous, last = spans
+        ascent, descent = getAscentDescent(last['font'], last['size'])
+        padding = (ascent - descent) * (HTML_HIGHLIGHT_HEIGHT_SCALE - 1) / 2
+        rectangle = next(drawing['rect'] for drawing in page.get_drawings() if drawing['fill'])
+        # PDF text extraction uses downward Y. The upper allowance is reduced
+        # in this tight gap, while the unopposed lower allowance is complete.
+        previousBottom = previous['origin'][1] - descent
+        lastTop, lastBottom = last['origin'][1] - ascent, last['origin'][1] - descent
+        assert previousBottom < rectangle.y0 < lastTop
+        assert lastTop - rectangle.y0 < padding
+        assert abs(rectangle.y1 - lastBottom - padding) < 0.001
+        assert rectangle.y1 > 200 - origin  # Colour extends below the layout allocation.
 
 
 if __name__ == '__main__':
