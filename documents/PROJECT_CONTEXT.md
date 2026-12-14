@@ -50,6 +50,14 @@ structured error. Ordinary substitutions and optional-resource warnings retain
 their existing policies. See the
 [failure contract](DEVELOPER_GUIDE.md#conversion-failures) for caller and CLI behaviour.
 
+## Photo filenames
+
+Photo filenames can be URL-encoded in the MCF even when the corresponding files
+have literal characters (for example `%23` for `#`, reported in issue #378).
+Both photo preparation and drawing first try the literal saved filename, then
+its URL-decoded form if necessary. This preserves real filenames containing
+percent sequences; the album and resource directory paths are never decoded.
+
 ## Page and background interpretation
 
 The [page interpretation section](DEVELOPER_GUIDE.md#product-and-page-interpretation)
