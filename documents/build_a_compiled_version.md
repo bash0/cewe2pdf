@@ -21,7 +21,8 @@ python -m PyInstaller cewe2pdf.spec --noconfirm --clean
 ```
 
 The output is `dist/cewe2pdf.exe`. The checked-in specification includes dynamic imports
-needed by indexing, captures build identification, and bundles Cairo with its required
+needed by indexing and ReportLab's barcode registry (including QR codes),
+captures build identification, and bundles Cairo with its required
 non-system DLLs. Do not replace it with a bare `--onefile cewe2pdf.py` invocation.
 
 Cairo must be available on the build machine. The specification can locate it through
@@ -33,9 +34,14 @@ Smoke-test the executable itself, not only the Python source:
 
 ```powershell
 .\dist\cewe2pdf.exe --outFile tests/testEmptyPageOne/executable-smoke.pdf tests\testEmptyPageOne\test_emptyPageOne.mcf
+.\dist\cewe2pdf.exe --outFile tests/test378plus/executable-smoke.pdf tests\test378plus\test378plus.mcf
 ```
 
 Check the process result, confirm the output PDF exists, and inspect it.
+The second fixture exercises configured QR-code generation, photo loading and
+HTML text highlights. Importing ReportLab's QR widget also initialises its other
+barcode widgets through dynamic imports; collecting the complete barcode package
+in the specification prevents missing-module failures in the frozen executable.
 The undated smoke PDF is outside the dated regression cleanup pattern; remove it
 separately when finished.
 
@@ -51,6 +57,8 @@ python -m PyInstaller cewe2pdf.spec --noconfirm --clean
 ./dist/cewe2pdf --version
 ./dist/cewe2pdf --outFile tests/testEmptyPageOne/executable-smoke-linux.pdf \
   tests/testEmptyPageOne/test_emptyPageOne.mcf
+./dist/cewe2pdf --outFile tests/test378plus/executable-smoke-linux.pdf \
+  tests/test378plus/test378plus.mcf
 ```
 
 Check the output and process result. Review library availability on the intended target
