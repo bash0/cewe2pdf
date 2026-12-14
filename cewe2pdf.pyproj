@@ -478,6 +478,7 @@
     <Compile Include="images\__init__.py" />
     <Compile Include="images\preparation.py" />
     <Compile Include="images\qrcodes.py" />
+    <Compile Include="pyinstaller_hooks\hook-images.qrcodes.py" />
     <Compile Include="tests\testImageOperations\test_photoPreparation.py" />
     <Compile Include="images\areas.py" />
     <Compile Include="images\extractor.py">
@@ -593,6 +594,7 @@
     <Folder Include="images\" />
     <Folder Include="indexing\" />
     <Folder Include="infrastructure\" />
+    <Folder Include="pyinstaller_hooks\" />
     <Folder Include="tests" />
     <Folder Include="tests\compare-pdf\" />
     <Folder Include="tests\compare-pdf\compare_pdf\" />

@@ -5,7 +5,6 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from PyInstaller.utils.hooks import collect_submodules
 
 # A frozen executable has no .git directory to inspect at run time.  Capture
 # the Git description now and bundle it as a small Python module instead.
@@ -27,10 +26,6 @@ except (FileNotFoundError, OSError, subprocess.CalledProcessError):
 # NumPy 2 imports this module dynamically during initialisation through OpenCV.
 # PyInstaller's normal analysis does not see that import.
 hiddenimports = ['numpy._core._exceptions']
-# Importing the QR widget initialises ReportLab's whole barcode registry.
-# widgets.py builds imports with exec(), so static analysis misses modules
-# such as code128. Collect the package rather than chasing failures one by one.
-hiddenimports += collect_submodules('reportlab.graphics.barcode')
 
 
 def findCairoDll():
@@ -118,7 +113,8 @@ a = Analysis(
     binaries=binaries,
     datas=[],
     hiddenimports=hiddenimports,
-    hookspath=[],
+    # Converter-owned dependency rules also serve embedding applications.
+    hookspath=[str(Path(SPECPATH) / 'pyinstaller_hooks')],
     hooksconfig={},
     runtime_hooks=[],
     # cffi imports setuptools only to support legacy build-time machinery.

@@ -41,7 +41,17 @@ Check the process result, confirm the output PDF exists, and inspect it.
 The second fixture exercises configured QR-code generation, photo loading and
 HTML text highlights. Importing ReportLab's QR widget also initialises its other
 barcode widgets through dynamic imports; collecting the complete barcode package
-in the specification prevents missing-module failures in the frozen executable.
+through the converter's `pyinstaller_hooks` directory prevents missing-module
+failures in the frozen executable.
+
+Applications embedding cewe2pdf should register that same directory in their
+PyInstaller `Analysis(hookspath=[...])`, resolved against the converter source
+checkout. Dependency rules then travel with the converter revision, rather than
+being copied into each application's specification. For example,
+`hook-images.qrcodes.py` collects ReportLab's dynamically imported barcode modules
+whenever the QR module is included. PyInstaller is needed only at build time;
+the converter does not import these hooks at run time. Hosts using a pinned
+converter revision must adopt a revision containing the updated hook and rebuild.
 The undated smoke PDF is outside the dated regression cleanup pattern; remove it
 separately when finished.
 
