@@ -35,6 +35,7 @@ from fonts.line_scales import LineScales
 from mcfx import unpackMcfx
 from infrastructure.windowsIntegration import findInstalledCeweFolder
 from images.utils import DEFAULT_GEO_LINK_URL_TEMPLATE
+from images.qrcodes import loadQrCodeLinks, loadVideoOriginalNames
 
 
 @dataclass
@@ -74,6 +75,8 @@ class ConversionSetup:
     geo_links_enabled: bool  # Whether EXIF GPS locations become invisible map links over photographs.
     geo_link_hotspot_size_mm: float  # Size of the top-left geolocation hotspot in millimetres.
     geo_link_url_template: str  # ``str.format`` template receiving latitude and longitude.
+    qr_code_links: dict[str, str]  # Configured video URLs resolved to stored video basenames.
+    qr_video_names: dict[str, str]  # Original video locations for user-facing diagnostics.
 
     available_fonts: Any        # Font faces successfully registered with ReportLab for this conversion.
     line_scales: LineScales     # Default and per-font line-spacing rules read from the INI configuration.
@@ -467,6 +470,8 @@ def prepareConversion(albumname, mcfxTmpDir, appDataDir, state: ConversionState,
         geo_links_enabled=geoLinksEnabled,
         geo_link_hotspot_size_mm=geoLinkHotspotSizeMm,
         geo_link_url_template=geoLinkUrlTemplate,
+        qr_code_links=loadQrCodeLinks(configuration, fotobook),
+        qr_video_names=loadVideoOriginalNames(fotobook),
         available_fonts=availableFonts,
         line_scales=lineScales,
         image_resolution=imageResolution,

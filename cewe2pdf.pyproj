@@ -477,6 +477,7 @@
     <Compile Include="fonts\__init__.py" />
     <Compile Include="images\__init__.py" />
     <Compile Include="images\preparation.py" />
+    <Compile Include="images\qrcodes.py" />
     <Compile Include="tests\testImageOperations\test_photoPreparation.py" />
     <Compile Include="images\areas.py" />
     <Compile Include="images\extractor.py">

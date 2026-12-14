@@ -5,7 +5,7 @@ helpers should receive this object instead of growing their own long list of
 configuration and resource arguments.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from PIL import Image
@@ -31,6 +31,8 @@ class RenderContext:
     geo_links_enabled: bool = False
     geo_link_hotspot_size_mm: float = 10
     geo_link_url_template: str = DEFAULT_GEO_LINK_URL_TEMPLATE
+    qr_code_links: dict[str, str] = field(default_factory=dict)
+    qr_video_names: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def from_setup(
@@ -42,4 +44,5 @@ class RenderContext:
             setup.background_resolution, image_resampling_filter,
             setup.default_config_section, setup.clipart_files, setup.clipart_paths,
             setup.passepartout_folders, setup.line_scales, setup.geo_links_enabled,
-            setup.geo_link_hotspot_size_mm, setup.geo_link_url_template)
+            setup.geo_link_hotspot_size_mm, setup.geo_link_url_template,
+            setup.qr_code_links, setup.qr_video_names)

@@ -58,6 +58,18 @@ Both photo preparation and drawing first try the literal saved filename, then
 its URL-decoded form if necessary. This preserves real filenames containing
 percent sequences; the album and resource directory paths are never decoded.
 
+## Video QR codes
+
+The observed `qrcodearea` stores the video filename and geometry, but not a hosted
+URL. Never infer a public video URL from a local file. Optional `[QRCODES]` links
+are matched during setup using the original-to-stored `fotoRelationships` and
+passed through `RenderContext` to both batch and prepared rendering. The renderer
+draws a vector QR code and URI annotation, or warns about a missing link at the
+point where its page is drawn. Original video locations are retained for these
+diagnostics independently of URL configuration, with stored filenames as a
+fallback when relationships are absent. No network request or video processing is needed.
+The [user configuration](../README.md#video-qr-codes) defines matching and warnings.
+
 ## Page and background interpretation
 
 The [page interpretation section](DEVELOPER_GUIDE.md#product-and-page-interpretation)
