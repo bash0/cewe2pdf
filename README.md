@@ -210,6 +210,36 @@ Each conversion reports message totals by severity for `root` and
 expected counts. The former `expectedLoggingMessageCounts` option is ignored and
 can be removed from existing INI files.
 
+### Video QR codes
+
+CEWE records a video's QR-code position in the album, but the example albums do
+not contain the hosted video URL. To reproduce a code, supply its link in an
+optional `[QRCODES]` section of the album's `cewe2pdf.ini`:
+
+```ini
+[QRCODES]
+my film.mp4 = https://example.org/my-video
+```
+
+Use the original video filename (not the full path, but including the extension). The converter uses
+`fotoRelationships` in the MCF to find the stored video. Alternatively, use the
+stored filename from the `qrcodearea` (without `safecontainer:/`). Matching is
+case-insensitive and accepts URL-encoded filenames. If the original name refers
+to multiple stored videos, use their individual stored names; an explicit stored
+name takes priority over an original-name entry.
+
+Links must be absolute HTTP or HTTPS URLs. Percent escapes such as `%20` can be
+written normally in this section. The converter does not contact the URL, upload
+the video or embed it in the PDF. You can supply a CEWE-hosted link scanned from
+the printed book, or a link to your own hosted video.
+
+Configured codes are drawn as square vector QR codes, with a white quiet zone
+and a clickable PDF link, using the saved position, size and rotation. With no
+configured link the code is omitted and a warning names the video's original
+file location and page (falling back to the stored filename if no relationship
+is available).
+Unmatched, ambiguous and invalid configuration entries also produce warnings.
+
 ### Missing character handling
 
 cewe2pdf checks whether the selected font supports the characters used in text areas. If a character is missing, it logs a warning identifying the character, its Unicode code point and the font.
@@ -484,6 +514,21 @@ The text-area background is drawn separately from the text itself. CEWE can
 store its opacity in the `#AARRGGBB` background colour and/or in a decoration
 `alpha` attribute; cewe2pdf combines both values. This preserves translucent
 text panels over a page background while leaving the text opaque.
+
+HTML `background-color` on a text span highlights that run, including wrapped
+lines. A paragraph background fills its usable text width. These are separate
+from the area background and are preserved when rich text is pasted into CEWE.
+The renderer supports ordinary HTML colours, such as `#ffe066`, and transparent
+backgrounds. Invalid colours produce a warning and leave the text visible.
+Highlights do not form part of the glyph shadow. Highlighted paragraphs with
+tabs use the approximate-tab paragraph renderer described above.
+Highlight height follows the resolved font's ascent and descent, with a small
+empirical allowance of extra height, split equally above and below. This
+extra allowance shares the actual gap between neighbouring text lines, protecting
+their ascenders and descenders. The last paragraph can keep its lower padding.
+It is controlled by `HTML_HIGHLIGHT_HEIGHT_SCALE` in `texts/backgrounds.py`.
+This improves the match to CEWE without changing the text layout; it remains dependent
+on font substitution and font metrics.
 
 #### Text Art
 

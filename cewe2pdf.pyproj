@@ -184,6 +184,12 @@
     <Content Include="tests\Resources\photofun\fonts\Stafford Regular.ttf" />
     <Content Include="tests\Resources\photofun\fonts\Stafford\readme.html" />
     <Content Include="tests\Resources\photofun\fonts\Stafford\_readmefirst.txt" />
+    <Content Include="tests\test378plus\cewe2pdf.ini" />
+    <Content Include="tests\test378plus\Photo#12.jpg" />
+    <Content Include="tests\test378plus\test378plus.mcf" />
+    <Content Include="tests\test378plus\test378plus.mcf~" />
+    <Content Include="tests\test378plus\test378plus_mcf-Dateien\folderid.xml" />
+    <Content Include="tests\test378plus\test378plus_mcf-Dateien\folderid.xml~" />
     <Content Include="tests\testBackgroundAlignment\cewe2pdf.ini" />
     <Content Include="tests\testBackgroundAlignment\testBackgroundAlignment.mcf" />
     <Content Include="tests\testBackgroundAlignment\testBackgroundAlignment_mcf-Dateien\folderid.xml" />
@@ -447,6 +453,7 @@
     <Compile Include="cewe2pdf.py" />
     <Compile Include="decorations\colorUtils.py" />
     <Compile Include="tests\compare-pdf\compare_pdf\pdf_structure_comparator.py" />
+    <Compile Include="tests\test378plus\test_378plus.py" />
     <Compile Include="tests\testClipartColorReplacement\test_transparentColours.py" />
     <Compile Include="tests\testColourBackgrounds\test_colourBackgrounds.py" />
     <Compile Include="tests\testComparePdf\test_comparePdf.py" />
@@ -470,6 +477,7 @@
     <Compile Include="fonts\__init__.py" />
     <Compile Include="images\__init__.py" />
     <Compile Include="images\preparation.py" />
+    <Compile Include="images\qrcodes.py" />
     <Compile Include="tests\testImageOperations\test_photoPreparation.py" />
     <Compile Include="images\areas.py" />
     <Compile Include="images\extractor.py">
@@ -628,6 +636,9 @@
     <Folder Include="tests\Resources\photofun\fonts\Noto\" />
     <Folder Include="tests\Resources\photofun\fonts\Poppins\" />
     <Folder Include="tests\Resources\photofun\fonts\Stafford\" />
+    <Folder Include="tests\test378plus\" />
+    <Folder Include="tests\test378plus\previous_result_pdfs\" />
+    <Folder Include="tests\test378plus\test378plus_mcf-Dateien\" />
     <Folder Include="tests\testBackgroundAlignment\" />
     <Folder Include="tests\testBackgroundAlignment\previous_result_pdfs\" />
     <Folder Include="tests\testBackgroundAlignment\testBackgroundAlignment_mcf-Dateien\" />

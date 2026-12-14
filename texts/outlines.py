@@ -4,9 +4,11 @@ from dataclasses import dataclass
 import logging
 
 from reportlab.platypus import Paragraph
+from reportlab.lib.geomutils import normalizeTRBL
 
 from decorations.colorUtils import ReorderColorBytesMcf2Rl
 from texts.spacing import breakSpacedLines
+from texts.backgrounds import HighlightTextCanvas, paragraphHighlightMetrics
 
 
 @dataclass(frozen=True)
@@ -66,6 +68,26 @@ def getTextOutline(text_tag, mcf_to_reportlab):
 class TextEffectsParagraph(Paragraph):
     """A ReportLab paragraph which applies CEWE text effects when requested."""
 
+    def drawPara(self, debug=0):
+        originalStyle = self.style
+        if originalStyle.backColor and not debug:
+            metrics = paragraphHighlightMetrics(self)
+            if metrics:
+                firstBaseline, ascent, _descent = metrics[0]
+                lastBaseline, _ascent, descent = metrics[-1]
+                top, right, bottom, left = normalizeTRBL(originalStyle.borderPadding)
+                # Paragraph backgrounds are full-width blocks. Trim just their
+                # outer vertical edges to the first/last glyph line; keep the
+                # inter-line leading coloured. Negative padding trims a native
+                # block without changing its measured height or text positions.
+                self.style = originalStyle.clone('metric_highlight', borderPadding=(
+                    top + firstBaseline + ascent - self.height, right,
+                    bottom - lastBaseline - descent, left))
+        try:
+            return super().drawPara(debug)
+        finally:
+            self.style = originalStyle
+
     def breakLines(self, width):
         letter_spacing = getattr(self.style, 'letterSpacing', 0.0)
         if letter_spacing:
@@ -78,6 +100,10 @@ class TextEffectsParagraph(Paragraph):
 
     def beginText(self, x, y):
         text_object = super().beginText(x, y)
+        if self.blPara.kind and any(getattr(fragment, 'backColor', None)
+                for line in self.blPara.lines for fragment in line.words):
+            text_object._canvas = HighlightTextCanvas(  # pylint: disable=protected-access
+                self.canv, text_object, paragraphHighlightMetrics(self))
         letter_spacing = getattr(self.style, 'letterSpacing', 0.0)
         if letter_spacing != 0.0:
             text_object.setCharSpace(letter_spacing)

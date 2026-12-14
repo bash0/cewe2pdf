@@ -5,6 +5,7 @@ import os
 import re
 import tempfile
 from io import BytesIO
+from urllib.parse import unquote
 
 import PIL
 from reportlab.lib.utils import ImageReader
@@ -60,6 +61,18 @@ def _photoReader(image, context, state, preparedPhoto):
     return ImageReader(temporaryImage.name)
 
 
+def _resolveImagePath(filename, imageDirectory, mcfBaseFolder):
+    """Prefer literal filenames, falling back to CEWE's URL-encoded spelling."""
+    filename = filename.replace('safecontainer:/', '')
+    path = os.path.join(mcfBaseFolder, imageDirectory, filename)
+    if os.path.isfile(path):
+        return path
+    # CEWE can store '#' as '%23', but literal percent sequences are legal
+    # filenames too. Decode only the saved filename, never the album folder.
+    decodedPath = os.path.join(mcfBaseFolder, imageDirectory, unquote(filename))
+    return decodedPath if os.path.isfile(decodedPath) else path
+
+
 def preparePagePhotos(areas, imageDirectory, mcfBaseFolder, context, state):
     """Resolve ordinary-photo requests serially; masks and GPS retain their path."""
     areas = tuple(areas)
@@ -81,7 +94,7 @@ def preparePagePhotos(areas, imageDirectory, mcfBaseFolder, context, state):
                         or not filename.lower().endswith(('.jpg', '.jpeg', '.png'))
                         or _isSavedIndexImage(filename, state.output_file_name)):
                     continue
-                path = os.path.join(mcfBaseFolder, imageDirectory, filename).replace('safecontainer:/', '')
+                path = _resolveImagePath(filename, imageDirectory, mcfBaseFolder)
                 if not os.path.isfile(path):
                     continue  # The drawing path retains the usual missing-image warning.
                 corners = getCornersInfo(area)
@@ -201,9 +214,7 @@ def processAreaImageTag(imageTag, area, areaHeight, areaRot, areaWidth, imageDir
         logging.info(f'Omitting previously generated index image {imageFileName}')
         return
 
-    imagePath = os.path.join(mcfBaseFolder, imageDirectory, imageFileName)
-    # The layout software copies the images to another collection folder.
-    imagePath = imagePath.replace('safecontainer:/', '')
+    imagePath = _resolveImagePath(imageFileName, imageDirectory, mcfBaseFolder)
     if not os.path.isfile(imagePath):
         # An MCF can retain a reference to a previously generated index image
         # after that temporary PNG has been removed. Do not let one stale

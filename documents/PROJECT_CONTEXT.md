@@ -50,6 +50,63 @@ structured error. Ordinary substitutions and optional-resource warnings retain
 their existing policies. See the
 [failure contract](DEVELOPER_GUIDE.md#conversion-failures) for caller and CLI behaviour.
 
+## HTML text-highlight geometry
+
+Browser-pasted rich text can retain span and paragraph `background-color` in
+CEWE's HTML, although these formats are not all exposed by its editing controls.
+Keep interpreting that HTML; absence of a matching CEWE toolbar control is not
+evidence that the formatting cannot occur in an album.
+
+ReportLab normally sizes span highlights from the nominal font size and leading,
+and paragraph backgrounds from the whole flowable height. This leaves more
+colour above the glyphs than the observed CEWE rendering. `texts/backgrounds.py`
+uses the already-wrapped lines' font ascent/descent to bound the colour, while
+`TextEffectsParagraph` keeps native text layout and horizontal highlight sizing.
+Paragraph blocks keep their inter-line colour and trim only their outer edges.
+The metric height receives extra space, split equally above and below,
+through `HTML_HIGHLIGHT_HEIGHT_SCALE`. This is an empirical visual calibration
+to keep colour clear of ascenders and descenders, not a stored CEWE format rule.
+Only this added allowance is capped at the midpoint of the actual gap between
+neighbouring glyph-line bounds, within and between paragraphs. Font metrics
+themselves are retained even when a font exceeds its nominal allocation. An
+absent neighbour imposes no cap, so the final paragraph keeps colour below its
+descenders. `processTextCore` supplies these neighbour limits after wrapping,
+using its existing stack of flowable heights with zero paragraph spacing.
+A flowable's nominal allocation is not a reliable colour boundary: some fonts'
+descenders already extend below it. Non-paragraph flowables conservatively
+occupy their full allocated height. Keep the limit calculation aligned with
+the frame's placement rules if paragraph spacing is introduced in future.
+Font substitution or inaccurate font metrics can still affect the result.
+
+Span painting needs a contained adapter for the text object's canvas: ReportLab
+has no public hook for this rectangle height. The adapter depends on its
+`XtraState.backColors` drawing protocol, and the baseline calculation follows
+`Paragraph.drawPara` and `_putFragLine`. It does not patch global functions or the
+shared canvas. Review these assumptions on ReportLab upgrades. The mixed-size,
+wrapped-text regression compares glyph positions with native ReportLab output
+and checks rectangle edges against actual font metrics; the existing shadow
+check ensures highlights do not enter the glyph-shadow mask.
+
+## Photo filenames
+
+Photo filenames can be URL-encoded in the MCF even when the corresponding files
+have literal characters (for example `%23` for `#`, reported in issue #378).
+Both photo preparation and drawing first try the literal saved filename, then
+its URL-decoded form if necessary. This preserves real filenames containing
+percent sequences; the album and resource directory paths are never decoded.
+
+## Video QR codes
+
+The observed `qrcodearea` stores the video filename and geometry, but not a hosted
+URL. Never infer a public video URL from a local file. Optional `[QRCODES]` links
+are matched during setup using the original-to-stored `fotoRelationships` and
+passed through `RenderContext` to both batch and prepared rendering. The renderer
+draws a vector QR code and URI annotation, or warns about a missing link at the
+point where its page is drawn. Original video locations are retained for these
+diagnostics independently of URL configuration, with stored filenames as a
+fallback when relationships are absent. No network request or video processing is needed.
+The [user configuration](../README.md#video-qr-codes) defines matching and warnings.
+
 ## Page and background interpretation
 
 The [page interpretation section](DEVELOPER_GUIDE.md#product-and-page-interpretation)

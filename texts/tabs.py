@@ -123,6 +123,10 @@ def getTabbedTextLine(paragraph, pdf, additional_fonts, body_font, body_size,
     """
     if '\t' not in ''.join(paragraph.itertext()):
         return None
+    # Highlighted text needs Paragraph's background painting. Preserve that
+    # formatting through the established approximate-tab fallback.
+    if any('background-color' in item.get('style', '') for item in paragraph.iter()):
+        return None
     if paragraph.get('align') not in (None, 'left'):
         return None
     if paragraph.find('.//br') is not None:

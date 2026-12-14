@@ -13,6 +13,7 @@ from fonts.line_scales import LineScales
 from reportlab.lib.fonts import tt2ps
 from fonts.character_support import (checkCharacterSupport,resolveCharacterFontOverride,supportsCharacter,)
 from conversion.conversionState import ConversionState
+from .backgrounds import getHtmlBackground
 
 _WEB_ADDRESS = re.compile(r'https?://[^\s<]+', re.IGNORECASE)
 # ReportLab's zero-size spans have invalid leading.  0.01 pt is below any
@@ -56,7 +57,6 @@ def CreateParagraphStyle(textcolor, font, fontsize, font_size_adjust, line_scale
         leftIndent=0,
         rightIndent=0,
         embeddedHyphenation=1,  # allow line break on existing hyphens
-        # backColor=backgroundColor, # text bg not used since ColorFrame colours the whole bg
         textColor=textcolor)
     return parastyle
 
@@ -346,10 +346,11 @@ def AppendSpanStart(paragraphText, font, fsize, fweight, fstyle, outerstyle):
     if 'color' in fstyle:
         paragraphText = AddBasicText(paragraphText, ' color=' + fstyle['color'])
 
-    # This old strategy doesn't interpret background alpha values correctly, background is
-    # now done in processAreaTextTag (credit seaeagle1, changeset 687fe50)
-    #    if bgColorAttrib is not None:
-    #        paragraphText = AddBasicText(paragraphText, ' backcolor=' + bgColorAttrib)
+    # HTML backgrounds belong to this run, unlike the separate area background
+    # painted by ColorFrame. Let Paragraph carry them through line wrapping.
+    if getHtmlBackground(fstyle) is not None:
+        background = html.escape(fstyle['background-color'], quote=True)
+        paragraphText = AddBasicText(paragraphText, f' backcolor="{background}"')
 
     paragraphText = AddBasicText(paragraphText, '>')
 

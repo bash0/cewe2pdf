@@ -23,6 +23,7 @@ from conversion.renderContext import RenderContext
 from clipart.areas import processAreaClipartTag
 from infrastructure.extraLoggers import page_rendering
 from images.areas import preparePagePhotos, processAreaImageTag
+from images.qrcodes import drawVideoQrCode
 from decorations.borders import processDecorationBorders
 from decorations.shadows import processDecorationShadow
 from texts.areas import processAreaTextTag
@@ -120,6 +121,10 @@ def processElements(additional_fonts, fotobook, imagedir,
             cy = pageH - (areaTop + 0.5 * areaHeight)
             transCx = context.mcf_to_reportlab * cx
             transCy = context.mcf_to_reportlab * cy
+
+            if area.get('areatype') == 'qrcodearea':
+                drawVideoQrCode(area, pdf, (transCx, transCy),
+                    (areaWidth, areaHeight), pageNumber, context)
 
             for imageTag in area.findall('imagebackground') + area.findall('image'):
                 preparedPhoto = photos.take(imageTag)
