@@ -98,7 +98,7 @@ def loadCalendarEntries(ceweFolder) -> CalendarEntries:
 
 def calendarEventsForYear(entries: CalendarEntries, language, year):
     """Resolve visible CEWE event captions and public-holiday dates for ``year``."""
-    eventsByDate = {}
+    eventsByDate: dict[date, list[CalendarEvent]] = {}
     publicHolidays = set()
     for definition in entries.get(language, ()):
         if definition.honour not in ('free', 'show'):
@@ -126,7 +126,7 @@ def calendarEventsForYear(entries: CalendarEntries, language, year):
 
 def personalCalendarEventsForYear(fotobook, year):
     """Resolve the user's optional MCF calendar entries for one rendered year."""
-    eventsByDate = {}
+    eventsByDate: dict[date, list[CalendarEvent]] = {}
     for eventElement in fotobook.findall('./CalendarEvents/CalendarEvent'):
         name = (eventElement.findtext('Name') or '').strip()
         dateTime = (eventElement.findtext('DateTime') or '').strip()

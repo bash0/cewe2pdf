@@ -8,6 +8,7 @@ pillow-heif>=1.0
 pikepdf>=10.9
 pyyaml>=5.3.1
 reportlab>=3.5.23
+mypy>=2.4.1
 pylint>=4.0.9
 pytest>=8.0.0
 flake8>=7.0.0

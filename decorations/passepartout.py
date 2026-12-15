@@ -103,29 +103,25 @@ class Passepartout():
         return None
 
     @staticmethod
-    def buildElementIdIndex(directoryList: list[str]) -> dict:
+    def buildElementIdIndex(directoryList: list[str] | tuple[str, ...] | str | Path | None) -> dict[int, str]:
         # go through directories and search for .xml files and build a dictionary of
         #  designElementId to .xml file
 
         # a dictionary for passepartout element IDs to file name
-        passepartoutIdDict = {}
+        passepartoutIdDict: dict[int, str] = {}
 
         if directoryList is None:
             configlogger.error("No directories passed to Passepartout.buildElementIdIndex!")
             return passepartoutIdDict
 
-        if isinstance(directoryList, tuple):
-            directoryList = list(directoryList)
-
-        if not isinstance(directoryList, list):
-            directoryList = [directoryList]
+        directories = (directoryList,) if isinstance(directoryList, (str, Path)) else directoryList
 
         configlogger.info("Refreshing decoration designElementId index.")
 
         # generate list of .xml files
         xmlFileList = []
         ext = ".xml"
-        for path in directoryList:
+        for path in directories:
             for dirpath, dirnames, filenames in os.walk(path): # dirnames pylint: disable=unused-variable
                 for filename in (f for f in filenames if f.endswith(ext)):
                     xmlFileList.append(os.path.join(dirpath, filename))

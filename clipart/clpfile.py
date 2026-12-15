@@ -54,7 +54,7 @@ class ClpFile():
         with open(outfileName, "wb") as outFile: # pylint: disable=unspecified-encoding
             outFile.write(self.svgData)
 
-    def convertToPngInBuffer(self, width:int = None, height:int = None, alpha:int = 128, flipX = False, flipY = False): # noqa: E251
+    def convertToPngInBuffer(self, width: int, height: int, alpha: int = 128, flipX=False, flipY=False):
         """convert the SVG to a PNG file, but only in memory"""
 
         # create a byte buffer that can be used like a file and use it as the output of svg2png.
@@ -67,6 +67,7 @@ class ClpFile():
             # Important: .convert('L') should not be used on RGBA images -> very bad quality. Not supported.
             alphamask = scaledImage.copy().convert('L').resize(scaledImage.size)
             pixels = alphamask.load()
+            assert pixels is not None  # The resized mask has allocated pixel storage.
             for i in range(alphamask.size[0]): # for every pixel:
                 for j in range(alphamask.size[1]):
                     if (pixels[i, j] != 0):
@@ -92,7 +93,7 @@ class ClpFile():
         self.pngMemFile.seek(0)
         return self
 
-    def rasterSvgData(self, width:int, height:int):
+    def rasterSvgData(self, width: int, height: int) -> Image.Image:
 
         # We are using cairosvg, but this does not allow to scale the output image to the dimensions that we like.
         # we need to do a two-pass convertion, to get the desired result
@@ -136,11 +137,11 @@ class ClpFile():
     #     self.pngMemFile.seek(0)
     #     return self
 
-    def applyAsAlphaMaskToFoto(self, photo:PIL.Image, flipX=False, flipY=False):
+    def applyAsAlphaMaskToFoto(self, photo: Image.Image, flipX=False, flipY=False):
         """" Use the currently loaded mask clipart to create a alpha mask on the input image."""
         # create the PNG as RBGA in internal buffer
         # create a byte buffer that can be used like a file and use it as the output of svg2png.
-        maskImgPng:PIL.Image = self.rasterSvgData(photo.width, photo.height)
+        maskImgPng = self.rasterSvgData(photo.width, photo.height)
 
         # get the alpha channel
         #  if the .svg is fully filled by the mask, then only a black rectangle with RGA (=no background!) is returned.
@@ -183,7 +184,7 @@ class ClpFile():
             outFile.write(self.pngMemFile.read())
         self.pngMemFile.seek(0) # reset file pointer back to the start for other function calls
 
-    def loadFromSVG(self, inputFileSVG:str):
+    def loadFromSVG(self, inputFileSVG: str | Path):
         # read SVG file into memory
         with open(inputFileSVG,"rb") as svgFile: # input file should be UTF-8 encoded, but we read in binary mode
             self.svgData = svgFile.read()
@@ -274,7 +275,7 @@ class ClpFile():
         return self
 
     @staticmethod
-    def convertSVGtoCLP(inputFileSVG:str, outputFileCLP: str = '') -> None:
+    def convertSVGtoCLP(inputFileSVG: str | Path, outputFileCLP: str | Path = '') -> None:
         """Converts a SVG file to a CLP file.
            If outputFileCLP is left empty, a file a the same base name but .clp extension is created."""
         inFilePath = Path(inputFileSVG)

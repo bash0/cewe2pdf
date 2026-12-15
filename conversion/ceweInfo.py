@@ -123,8 +123,8 @@ class ProductInfo():
         knownProduct = (
             productName in ProductInfo.ceweFormats
             or productName in ProductInfo.pdfStyles)
-        bundlesBySize = {}
-        sizesByPageType = {}
+        bundlesBySize: dict[tuple[float, float], set[str]] = {}
+        sizesByPageType: dict[str, set[tuple[float, float]]] = {}
         for page in fotobook.findall('./page'):
             bundleSize = page.find('./bundlesize')
             if bundleSize is None:
@@ -169,7 +169,7 @@ class ProductInfo():
             description = (
                 f'{pdfPageWidth / 10:.1f} × {bundleHeight / 10:.1f} mm '
                 f'({", ".join(sorted(pageTypes))}')
-            if expectedSize is not None:
+            if expectedWidth is not None and expectedHeight is not None:
                 widthDifference = (
                     (pdfPageWidth - expectedWidth) / expectedWidth * 100)
                 heightDifference = (
@@ -185,7 +185,7 @@ class ProductInfo():
             'Product %s (%s; %s): %s.', productName or '(missing)',
             'known' if knownProduct else 'unknown', productStyle.name,
             '; '.join(bundleDescriptions))
-        if sizeMismatch:
+        if sizeMismatch and expectedWidth is not None and expectedHeight is not None:
             mustsee.warning(
                 'Product %s has a page bundle outside the 10%% tolerance for '
                 'its known %.1f × %.1f mm format.', productName,
@@ -221,7 +221,7 @@ class CeweInfo():
     @staticmethod
     def getBaseBackgroundLocations(basefolder, keyaccountFolder):
         # create a tuple of places (folders) where background resources would be found by default
-        baseBackgroundLocations = (
+        baseBackgroundLocations: tuple[str, ...] = (
             os.path.join(basefolder, 'Resources', 'photofun', 'backgrounds'),
             os.path.join(basefolder, 'Resources', 'photofun', 'backgrounds', 'einfarbige'),
             os.path.join(basefolder, 'Resources', 'photofun', 'backgrounds', 'multicolor'),

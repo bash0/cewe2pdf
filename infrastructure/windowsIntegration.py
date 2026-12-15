@@ -85,7 +85,7 @@ def _consoleProcessCount() -> int:
     getConsoleProcessList.argtypes = (ctypes.POINTER(wintypes.DWORD), wintypes.DWORD)
     getConsoleProcessList.restype = wintypes.DWORD
     processIds = (wintypes.DWORD * 64)()
-    return getConsoleProcessList(processIds, len(processIds))
+    return int(getConsoleProcessList(processIds, len(processIds)))
 
 
 def isExplorerLaunch() -> bool:
@@ -315,7 +315,8 @@ def confirmInstallation() -> bool:
         'This copies the executable to your local application folder and adds\n'
         '“Create PDF with cewe2pdf” to the right-click menu for MCF and MCFX files.')
     # MB_YESNO | MB_ICONQUESTION. IDYES is 6.
-    return ctypes.windll.user32.MessageBoxW(None, message, APPLICATION_NAME, 0x24) == 6
+    response = int(ctypes.windll.user32.MessageBoxW(None, message, APPLICATION_NAME, 0x24))
+    return response == 6
 
 
 def showMessage(message: str, error: bool = False) -> None:

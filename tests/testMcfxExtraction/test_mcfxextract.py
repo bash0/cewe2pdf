@@ -92,6 +92,19 @@ def test_missing_input_does_not_create_a_database_or_output(tmp_path):
     assert not archive.exists() and not (tmp_path / 'output').exists()
 
 
+def test_nested_document_path_survives_cache_hit(tmp_path):
+    archive = make_archive(tmp_path / 'book.mcfx', [(r'project\book.mcf', XML, 0)])
+    cache = tmp_path / 'cache'
+    first = extract_mcfx(archive, cache)
+    assert first.mcf_path == cache / 'project' / 'book.mcf'
+    future = archive.stat().st_mtime + 60
+    os.utime(first.mcf_path, (future, future))
+    cached = extract_mcfx(archive, cache, reuse_existing=True)
+    assert cached.files_written == 0
+    assert cached.mcf_path == first.mcf_path
+    assert cached.mcf_path.read_bytes() == XML
+
+
 def test_converter_cache_and_temporary_lifetime_are_preserved(tmp_path):
     archive = make_archive(tmp_path / 'album.mcfx', [('data.mcf', XML, 0), ('photo.jpg', b'first', 0)])
     cache = tmp_path / 'cache'

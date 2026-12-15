@@ -14,7 +14,7 @@ import reportlab.lib.colors
 import reportlab.lib.enums
 import reportlab.lib.pagesizes
 from reportlab.pdfbase import pdfmetrics
-from reportlab.platypus import Frame
+from reportlab.platypus import Flowable, Frame
 from lxml import etree
 
 from decorations.borders import processDecorationBorders
@@ -112,7 +112,7 @@ def processAreaTextTag(textTag, additional_fonts, area, areaWidth, areaHeight, a
 
         # Then add the merged style back as the first attribute
         # Find position after tag name to insert style
-        tag_name_match: re.Match[str] | None = re.match(r'(<\w+)(\s|>)', tag_without_styles)
+        tag_name_match = re.match(r'(<\w+)(\s|>)', tag_without_styles)
         if tag_name_match:
             prefix: str | Any = tag_name_match.group(1)  # e.g., '<li'
             rest = tag_without_styles[len(prefix):]  # everything after tag name
@@ -177,11 +177,11 @@ def processAreaTextTag(textTag, additional_fonts, area, areaWidth, areaHeight, a
             # Show context around the error (30 chars before and after)
             start = max(0, col - 30)
             end = min(len(text_content), col + 30)
-            context = text_content[start:end]
+            errorContext = text_content[start:end]
             marker_pos = min(30, col - start)
 
             logging.error(f"Context around column {col} in preprocessed text:")
-            logging.error(f"  {context}")
+            logging.error(f"  {errorContext}")
             logging.error(f"  {' ' * marker_pos}^ (error position)")
 
         logging.error("=" * 80)
@@ -295,7 +295,7 @@ def processAreaTextTag(textTag, additional_fonts, area, areaWidth, areaHeight, a
 
     # The code used to use a global variable to store the flowables. This leads to problems where a
     # flowable in one text area can, in extreme circumstances, appear in another. So, we use a local variable.
-    pdf_flowableList = []
+    pdf_flowableList: list[Flowable] = []
     pdf_styleN = None
 
     while True:

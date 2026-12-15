@@ -78,7 +78,7 @@ def _areaFindings(area):
 
 def auditMcfContent(fotobook) -> McfAuditReport:
     """Inspect stored pages once, independent of page selection and spread layout."""
-    report = {}
+    report: McfAuditReport = {}
     for page in fotobook.findall('page'):
         number = page.get('pagenr', '')
         try:

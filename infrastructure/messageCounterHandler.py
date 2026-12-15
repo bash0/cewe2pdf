@@ -3,11 +3,9 @@
 import logging
 
 class MsgCounterHandler(logging.Handler):
-    levelToCountDict = None
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.levelToCountDict = {}
+        self.levelToCountDict: dict[str, int] = {}
 
     def emit(self, record):
         ln = record.levelname

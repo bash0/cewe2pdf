@@ -54,7 +54,7 @@ def addWebLinksToPdf(pdfFileName, urls):
     renderedPdf = pymupdf.open(pdfFileName)
     linkCount = 0
     try:
-        for page in renderedPdf:
+        for page in renderedPdf.pages():
             words = page.get_text('words', sort=True)
             for url in urls:
                 for rects in _findUrlRectangles(words, url):

@@ -58,17 +58,16 @@ def describePageRanges(numbers: Iterable[int]) -> list[str]:
     """Group consecutive numbers without assigning any special meaning to zero."""
     items = []
     pageNumbers = sorted(numbers)
-    rangeStart = rangeEnd = None
-    for pageNumber in pageNumbers:
-        if rangeStart is None:
-            rangeStart = rangeEnd = pageNumber
-        elif pageNumber == rangeEnd + 1:
+    if not pageNumbers:
+        return []
+    rangeStart = rangeEnd = pageNumbers[0]
+    for pageNumber in pageNumbers[1:]:
+        if pageNumber == rangeEnd + 1:
             rangeEnd = pageNumber
         else:
             items.append(_describePageRange(rangeStart, rangeEnd))
             rangeStart = rangeEnd = pageNumber
-    if rangeStart is not None:
-        items.append(_describePageRange(rangeStart, rangeEnd))
+    items.append(_describePageRange(rangeStart, rangeEnd))
     return items
 
 
@@ -78,7 +77,7 @@ def _describePageRange(firstPage, lastPage):
 
 def parse_page_selection(expression: str) -> PageSelection:
     """Parse ``cover,1-12,15`` command-line syntax into a selection."""
-    content_pages = set()
+    content_pages: set[int] = set()
     include_cover = False
     expressions = expression.split(',')
     if not expression.strip() or any(not item.strip() for item in expressions):

@@ -171,7 +171,7 @@ class AlbumConversionSession:
             # receive a rendering exception before an incomplete result is returned.
             raiseForPageFailures(self.state.failed_pages, self.output_file_name)
             try:
-                self._createIndexOutput(rendering.index, rendering.page_size)
+                self._createIndexOutput(rendering.index, rendering.page_size, self.setup.album_title)
                 self._addWebLinks()
                 self._addPdfPageLabels(outputPageLabels)
             except Exception as exception:  # pylint: disable=broad-exception-caught
@@ -211,14 +211,14 @@ class AlbumConversionSession:
     def _finalContentPage(productStyle, pageCount):
         return getFinalContentPage(productStyle, pageCount)
 
-    def _createIndexOutput(self, albumIndex, pageSize):
+    def _createIndexOutput(self, albumIndex, pageSize, albumTitle):
         if not albumIndex.indexing:
             return
         albumIndex.AddPdfOutline(self.output_file_name)
         if not albumIndex.visibleIndex:
             return
         indexPdfFileName = albumIndex.SaveIndexPdf(
-            self.output_file_name, self.setup.album_title, pageSize)
+            self.output_file_name, albumTitle, pageSize)
         indexPngFileNames = albumIndex.SaveIndexPngs(indexPdfFileName)
         albumIndex.MergeAlbumAndIndexPngs(self.output_file_name, indexPngFileNames)
         if albumIndex.deleteIndexPdf and os.path.exists(indexPdfFileName):

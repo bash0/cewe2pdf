@@ -19,9 +19,32 @@ from conversion.albumConversionSession import cleanUpTemporaryFiles
 from conversion.ceweInfo import PdfProductStyle
 from conversion.conversionState import ConversionState
 from images import preparation
+from images.utils import autorot
 from conversion.pageElements import processElements
 from conversion.pageTypes import PageProcessingType
 from conversion.renderContext import RenderContext
+
+
+@pytest.mark.parametrize('imageFormat', ['JPEG', 'MPO'])
+@pytest.mark.parametrize('orientation, expected', [
+    (1, (1, 2, 3, 4, 5, 6)),
+    (2, (3, 2, 1, 6, 5, 4)),
+    (3, (6, 5, 4, 3, 2, 1)),
+    (4, (4, 5, 6, 1, 2, 3)),
+    (5, (1, 4, 2, 5, 3, 6)),
+    (6, (4, 1, 5, 2, 6, 3)),
+    (7, (6, 3, 5, 2, 4, 1)),
+    (8, (3, 6, 2, 5, 1, 4)),
+])
+def test_exif_orientation(imageFormat, orientation, expected):
+    # Distinct pixels expose both diagonal reflections without lossy JPEG encoding.
+    with Image.new('L', (3, 2)) as image:
+        image.putdata([1, 2, 3, 4, 5, 6])
+        image.format = imageFormat
+        image.getexif()[274] = orientation
+        result = autorot(image)
+        assert result.size == ((3, 2) if orientation <= 4 else (2, 3))
+        assert result.tobytes() == bytes(expected)
 
 
 def _photo_page(directory):

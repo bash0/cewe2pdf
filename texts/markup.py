@@ -245,11 +245,11 @@ def AddAlbumTextWithFontOverrides(paragraphText, text, textRunContext):
     originalFontFile = textRunContext.available_fonts.get(originalFace)
 
     # Cache the selected action for each character in this run.
-    resolvedActions = {}
+    resolvedActions: dict[str, tuple[str, str | None, str]] = {}
 
-    segments = []
+    segments: list[tuple[tuple[str, str | None], str]] = []
     currentAction = None
-    currentText = []
+    currentText: list[str] = []
 
     for character in text:
         if character not in resolvedActions:
@@ -298,14 +298,14 @@ def AddAlbumTextWithFontOverrides(paragraphText, text, textRunContext):
         action, value, renderedText = resolvedActions[character]
         segmentAction = (action, value)
 
-        if currentText and segmentAction != currentAction:
+        if currentAction is not None and segmentAction != currentAction:
             segments.append((currentAction, ''.join(currentText)))
             currentText = []
 
         currentAction = segmentAction
         currentText.append(renderedText)
 
-    if currentText:
+    if currentAction is not None:
         segments.append((currentAction, ''.join(currentText)))
 
     # Append each segment, retaining the surrounding ReportLab formatting.
@@ -314,6 +314,7 @@ def AddAlbumTextWithFontOverrides(paragraphText, text, textRunContext):
             paragraphText = AddAlbumText(paragraphText, segmentText)
 
         elif action == 'font':
+            assert value is not None  # Font overrides always supply a resolved face.
             safeFontName = html.escape(value, quote=True)
             paragraphText = AddBasicText(
                 paragraphText, f'<font name="{safeFontName}">')

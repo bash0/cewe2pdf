@@ -1,9 +1,13 @@
 """Apply user-configured aliases to CEWE calendar resources."""
 
 import logging
+from typing import TypeVar
 
 
-def applyCalendarSubstitutions(resources, definitions, resourceType):
+_Resource = TypeVar("_Resource")
+
+
+def applyCalendarSubstitutions(resources: dict[str, _Resource], definitions: str, resourceType: str) -> dict[str, _Resource]:
     """Alias newline-separated ``source, replacement`` definitions.
 
     Calendar schemas and layouts use the same INI syntax.  Keeping the parser

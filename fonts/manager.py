@@ -44,11 +44,11 @@ def addAdditionalFontsFromFile(configFontFileName, ttfFiles, fontDirs):
 
 def findAndRegisterFonts(configSection, appDataDir, albumBaseFolder, cewe_folder,
                          state: ConversionState): # pylint: disable=too-many-statements
-    ttfFiles = []
+    ttfFiles: list[str] = []
     fontDirs = []
     recursiveFontDirs = []
-    fontsToRegister = {}
-    familiesToRegister = {}
+    fontsToRegister: dict[str, str] = {}
+    familiesToRegister: dict[str, dict[str, str | None]] = {}
 
     if cewe_folder:
         fontDirs.append(CeweInfo.getCeweFontsFolder(cewe_folder))
@@ -109,7 +109,7 @@ def findAndRegisterFonts(configSection, appDataDir, albumBaseFolder, cewe_folder
     #  the normal heuristic family setup above  - the "fixed" FranklinGothic being a good example:
     #   fontFamilies =
     #      FranklinGothic,FranklinGothic,FranklinGothic Medium,Franklin Gothic Book Italic,FranklinGothic Medium Italic
-    explicitlyRegisteredFamilies = {}
+    explicitlyRegisteredFamilies: dict[str, dict[str, str | None]] = {}
     explicitlyRegisteredFamilyNames = getExplicitlyRegisteredFamilyNames(
         configSection, fontsToRegister, explicitlyRegisteredFamilies)
 
