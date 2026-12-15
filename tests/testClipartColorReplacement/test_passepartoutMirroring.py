@@ -43,7 +43,7 @@ def test_mirrored_frame_mask_opening_and_shadow(tmp_path, mirror, rotation,
         '<decorations><decoration type="fading" designElementId="1" id="example">'
         '<fading designElementType="passepartout" file="mask.svg">'
         '<clipart file="frame.svg"/>'
-        '<fotoarea x="0.1" y="0.2" width="0.4" height="0.3"/>'
+        '<fotoarea x="0,1" y="0,2" width="0,4" height="0,3"/>'
         '</fading></decoration></decorations>', encoding='utf-8')
     area = ElementTree.fromstring(
         '<area><position width="100" height="100"/>'

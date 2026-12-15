@@ -12,6 +12,7 @@ Read this file before editing. Use the [README documentation map](README.md#docu
 ## Coding conventions
 
 - Prefer f-strings, including logging, and follow existing names.
+- Use [`mcfFloat`](conversion/mcfNumbers.py) to read decimal attributes in CEWE XML so both decimal commas and points work. Pass defaults as strings.
 - Prefer explicit conditions and product dispatch; avoid chained comparisons where separate conditions are clearer.
 - Use one indent level for continuation lines rather than aligning beneath an earlier expression.
 - Explain undocumented CEWE conventions, empirical calibration, ownership, and non-obvious Python mechanisms in focused comments.

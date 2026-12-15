@@ -13,6 +13,7 @@ from reportlab.lib.utils import ImageReader
 from backgrounds.colouring import getBackgroundHueAndFading, applyBackgroundHueAndFading
 from conversion.ceweInfo import ProductInfo
 from conversion.conversionState import ConversionState
+from conversion.mcfNumbers import mcfFloat
 from conversion.pageTypes import PageProcessingType
 from conversion.renderContext import RenderContext
 from infrastructure.configUtils import getConfigurationBool
@@ -219,7 +220,7 @@ def _cropBackgroundToArea(image, areaWidth, areaHeight, alignment):
 def _reportUnsupportedBackgroundAttributes(backgroundTag):
     """Warn for background effects which the PDF renderer cannot reproduce."""
     for attribute, expected in [('rotation', 0.0)]:
-        if attribute in backgroundTag.attrib and float(backgroundTag.get(attribute)) != expected:
+        if attribute in backgroundTag.attrib and mcfFloat(backgroundTag, attribute) != expected:
             logging.warning(
                 f"value of background attribute not supported: {attribute} = "
                 f"{backgroundTag.get(attribute)}")

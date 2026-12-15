@@ -529,8 +529,8 @@ def processCalendarArea(calendarArea, fotobook, pageNumber, area, pageHeight,
                         if cell.font_face), '')
     fontName = _fontName(calendarArea.get('font', '') or defaultFont,
                          pdf, additionalFonts, state)
-    percentage = float(calendarArea.get('fontsize_percentage', '0'))
-    holidayPercentage = float(calendarArea.get('fontsize_percentage_holiddays', '0'))
+    percentage = mcfFloat(calendarArea, 'fontsize_percentage', '0')
+    holidayPercentage = mcfFloat(calendarArea, 'fontsize_percentage_holiddays', '0')
     showHolidays = calendarArea.get('show_holiday') == '1'
     bounds = CalendarBounds.fromArea(area, pageHeight, context)
     language = _calendarLanguage(fotobook)

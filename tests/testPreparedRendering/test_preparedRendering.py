@@ -53,6 +53,29 @@ def test_in_memory_pages_match_normal_conversion_pixels(tmp_path, double_pages):
     assert len(result.page_labels) == 1
 
 
+@pytest.mark.parametrize('fixture, page, element, attributes', [
+    ('testPageNumbers/test_pagenumbers.mcf', 2, 'pagenumbering',
+        {'margin': '52.5', 'verticalMargin': '60.5'}),
+    ('testCalendar/a4p/a4p.mcf', 1, 'page/area/calendararea',
+        {'fontsize_percentage': '20.5', 'fontsize_percentage_holiddays': '-50.5'}),
+])
+def test_decimal_commas_match_points(fixture, page, element, attributes):
+    with PreparedAlbum(PROJECT_ROOT / 'tests' / fixture) as album:
+        snapshot = deepcopy(album.setup.fotobook)
+        targets = snapshot.findall(element)
+        assert targets
+        for target in targets:
+            target.attrib.update(attributes)
+        expected = album.render_pdf([page], root=snapshot)
+        for target in targets:
+            for name, value in attributes.items():
+                target.set(name, value.replace('.', ','))
+        for background in snapshot.findall('page/background[@rotation="0"]'):
+            background.set('rotation', '0,0')
+        actual = album.render_pdf([page], root=snapshot)
+        assert pixels(actual.pdf_bytes) == pixels(expected.pdf_bytes)
+
+
 def test_edited_snapshots_have_fresh_index_entries_and_prepare_only_once():
     with patch('conversion.preparedRendering.prepareConversion', wraps=prepareConversion) as prepare:
         with PreparedAlbum(INDEX) as album:

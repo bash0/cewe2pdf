@@ -141,7 +141,10 @@ Leaving the batch cancels queued work, joins running jobs and closes unused
 results before session cleanup. Masks, SVGs, backgrounds and GPS-enabled photos
 retain the serial path. See [measurements and limits](RENDERING_OPTIMISATION.md).
 
-Page and area geometry accepts decimal commas and points. Missing positions
+Use `mcfFloat` for decimal attributes in CEWE XML. This accepts decimal
+commas and points in product diagnostics, page and area dimensions, page
+number margins, calendar font percentages, background rotation and the
+photo opening in a passepartout resource. Missing positions
 and missing or invalid photo cutouts are reported as page failures. Empty
 frames need no cutout. Both photo paths preserve grayscale alpha and map
 unsigned 16-bit grayscale to 8-bit before applying masks or opacity.
@@ -505,6 +508,22 @@ Windows executable build, and commit the related files together:
 
 ```
 pip-compile --output-file=requirements-pinned.txt requirements.txt
+```
+
+When upgrading ReportLab, check the failed-page recovery in
+[`conversion/pages.py`](../conversion/pages.py) against `Canvas._startPage`.
+ReportLab 5.1.0 has no public operation that discards an unfinished page.
+The converter uses `_restartAccumulators()`, `init_graphics_state()` and
+an empty `state_stack` to discard pending content, links and transformations
+without publishing the page or advancing the page number. Page numbering
+uses the dimensions supplied to `setPageSize()` by the page renderer.
+
+Run this focused regression before the full suite. It interrupts drawing
+with a saved graphics state and a pending hyperlink, then checks the next
+page and the saved PDF.
+
+```bash
+python -m pytest tests/testConversionFailures/test_conversionFailures.py::test_failed_page_is_reported_after_later_pages_are_saved -q
 ```
 
 After regenerating `requirements-pinned.txt`, preserve its PyInstaller-free

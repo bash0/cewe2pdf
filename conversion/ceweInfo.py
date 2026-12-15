@@ -10,6 +10,7 @@ from reportlab.lib.units import mm
 from lxml import etree
 from infrastructure.extraLoggers import mustsee
 from conversion.errors import ConversionError
+from conversion.mcfNumbers import mcfFloat
 
 
 class PdfProductStyle(Enum):
@@ -128,8 +129,8 @@ class ProductInfo():
             bundleSize = page.find('./bundlesize')
             if bundleSize is None:
                 continue
-            bundle = (float(bundleSize.get('width')),
-                      float(bundleSize.get('height')))
+            bundle = (mcfFloat(bundleSize, 'width'),
+                mcfFloat(bundleSize, 'height'))
             pageType = (page.get('type') or '(missing)').casefold()
             bundlesBySize.setdefault(bundle, set()).add(pageType)
             sizesByPageType.setdefault(pageType, set()).add(bundle)
