@@ -50,19 +50,26 @@ class PageSelection:
     def describe(self):
         """Return a compact, human-readable representation of this selection."""
         items = ['cover'] if self.include_cover else []
-        pageNumbers = sorted(self.page_numbers)
-        rangeStart = rangeEnd = None
-        for pageNumber in pageNumbers:
-            if rangeStart is None:
-                rangeStart = rangeEnd = pageNumber
-            elif pageNumber == rangeEnd + 1:
-                rangeEnd = pageNumber
-            else:
-                items.append(_describePageRange(rangeStart, rangeEnd))
-                rangeStart = rangeEnd = pageNumber
-        if rangeStart is not None:
-            items.append(_describePageRange(rangeStart, rangeEnd))
+        items.extend(describePageRanges(self.page_numbers))
         return ', '.join(items) or '(none)'
+
+
+def describePageRanges(numbers: Iterable[int]) -> list[str]:
+    """Group consecutive numbers without assigning any special meaning to zero."""
+    items = []
+    pageNumbers = sorted(numbers)
+    rangeStart = rangeEnd = None
+    for pageNumber in pageNumbers:
+        if rangeStart is None:
+            rangeStart = rangeEnd = pageNumber
+        elif pageNumber == rangeEnd + 1:
+            rangeEnd = pageNumber
+        else:
+            items.append(_describePageRange(rangeStart, rangeEnd))
+            rangeStart = rangeEnd = pageNumber
+    if rangeStart is not None:
+        items.append(_describePageRange(rangeStart, rangeEnd))
+    return items
 
 
 def _describePageRange(firstPage, lastPage):

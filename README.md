@@ -387,6 +387,23 @@ If your CEWE software uses `.mcfx` files for your projects, you can specify the 
 ### .xmcf
 If your CEWE software uses `.xmcf` files for your projects, you can simply still use this. The `.xmcf` file format is just an archive of the `*.mcf` file, the `<album>_mcf-Dateien` folder and a few other files. Right click the `.xmcf` file and your os should offer to open the archive. Copy the relevant files out of it, and you should be all set for the next steps.
 
+### Unrecognised MCF content
+
+When opening an album, cewe2pdf checks the whole file for unfamiliar page and
+area elements, area types, image elements and image attributes. It also checks
+for missing area types and expected content, such as an image area without
+an image element. A photo placeholder with an empty filename is valid.
+
+If anything unexpected turns up, conversion continues with one summary warning.
+Check the affected content against the editor. The counts and `MCF pagenr`
+values refer to stored XML records. One record can describe both sides of a
+spread, and the warning can include pages outside your selection.
+
+Familiar structures produce no audit message. This includes known omissions
+such as the spine logo. The check cannot establish whether every feature is
+reproduced. See the [MCF data audit](documents/CodexAnalysis/MCF_DATA_AUDIT.md)
+for known limitations.
+
 ## Feature implementations
 
 CEWE's branding logo on the spine is deliberately omitted from PDF output.
