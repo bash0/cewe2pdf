@@ -4,7 +4,9 @@
 #
 #    pip-compile --allow-unsafe --output-file=requirements-pinned.txt requirements.txt
 #
-astroid==4.3.4
+ast-serialize==0.13.1
+    # via mypy
+astroid==4.4.1
     # via pylint
 cairocffi==1.7.1
     # via cairosvg
@@ -12,7 +14,7 @@ cairosvg==2.9.1
     # via -r requirements.txt
 cffi==2.1.1
     # via cairocffi
-charset-normalizer==3.5.2
+charset-normalizer==3.5.3
     # via reportlab
 colorama==0.4.6
     # via
@@ -26,15 +28,17 @@ dill==0.4.1
     # via pylint
 flake8==7.5.0
     # via -r requirements.txt
-flatbuffers==25.12.19
+flatbuffers==26.12.11
     # via onnxruntime
-fonttools==4.68.0
+fonttools==4.69.1
     # via -r requirements.txt
 iniconfig==2.3.1
     # via pytest
 isort==9.0.2
     # via pylint
-lxml==6.1.3
+librt==0.17.0
+    # via mypy
+lxml==6.2.1
     # via
     #   -r requirements.txt
     #   pikepdf
@@ -42,25 +46,32 @@ mccabe==0.7.0
     # via
     #   flake8
     #   pylint
+mypy==2.4.1
+    # via -r requirements.txt
 mypy-extensions==1.2.0
-    # via isort
+    # via
+    #   isort
+    #   librt
+    #   mypy
 networkx==3.7
     # via pymupdf
-numpy==2.5.4
+numpy==2.5.5
     # via
     #   onnxruntime
     #   opencv-python
     #   pymupdf
 onnxruntime==1.32.0
     # via pymupdf
-opencv-python==5.0.0.93
+opencv-python==5.1.0.95
     # via -r requirements.txt
-packaging==26.3
+packaging==26.4
     # via
     #   onnxruntime
     #   pikepdf
     #   pytest
-pikepdf==10.18.1
+pathspec==1.1.1
+    # via mypy
+pikepdf==10.18.4
     # via -r requirements.txt
 pillow==13.0.0
     # via
@@ -69,13 +80,13 @@ pillow==13.0.0
     #   pikepdf
     #   pillow-heif
     #   reportlab
-pillow-heif==1.8.1
+pillow-heif==1.9.0
     # via -r requirements.txt
-platformdirs==4.14.5
+platformdirs==4.15.1
     # via pylint
 pluggy==1.7.0
     # via pytest
-protobuf==7.36.2
+protobuf==7.37.0
     # via onnxruntime
 psutil==7.2.2
     # via pymupdf
@@ -87,28 +98,28 @@ pyflakes==4.1.0
     # via flake8
 pygments==2.21.0
     # via pytest
-pylint==4.1.3
+pylint==4.2.0
     # via -r requirements.txt
-pymupdf==2.1
+pymupdf==2.2
     # via
     #   -r requirements.txt
     #   pymupdf-layout
     #   pymupdf4llm
-pymupdf-layout==2.1
+pymupdf-layout==2.2
     # via
     #   pymupdf
     #   pymupdf4llm
-pymupdf4llm==2.1
+pymupdf4llm==2.2
     # via
     #   pymupdf
     #   pymupdf-layout
 pytest==9.2.0
     # via -r requirements.txt
-pyyaml==6.0.3
+pyyaml==6.0.5
     # via
     #   -r requirements.txt
     #   pymupdf
-reportlab==5.1.0
+reportlab==5.1.3
     # via -r requirements.txt
 tabulate==0.10.0
     # via pymupdf
@@ -116,8 +127,10 @@ tinycss2==1.5.1
     # via
     #   cairosvg
     #   cssselect2
-tomlkit==0.15.2
+tomlkit==0.15.3
     # via pylint
+typing-extensions==4.16.0
+    # via mypy
 webencodings==0.6.1
     # via
     #   cssselect2

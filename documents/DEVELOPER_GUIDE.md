@@ -474,6 +474,18 @@ Extend resolver tests when changing CEWE page interpretation.
 
 ## Linting
 
+Before pushing, run `python -m mypy` from the repository root and resolve
+all errors. GitHub Actions runs the same check. [mypy.ini](../mypy.ini)
+lists the production directories and top-level modules. Add new production
+directories or top-level modules there. Passing `cewe2pdf.py` on the command
+line overrides that list and misses standalone tools such as
+`images/extractor.py`. The configured scope excludes tests, temporary files,
+build hooks and maintenance utilities.
+
+The type checker targets Python 3.12 on Windows on every host so it can
+validate Windows registry and DLL calls. The Ubuntu test job exercises
+Linux runtime behaviour.
+
 The GitHub workflow treats Python syntax/undefined-name flake8 findings as errors and reports broader style/complexity findings as warnings. Run:
 
 ```bash
@@ -499,29 +511,30 @@ The primary target is CEWE albums. Calendar pages and the Photo Pairs memory-car
 The project has three dependency files with distinct jobs:
 
 - `requirements.txt` is maintained by hand. It lists the direct runtime,
-  test and lint dependencies, with the ranges the project supports.
+  test, type-checking and lint dependencies, with the ranges the project supports.
 - `requirements-pinned.txt` is the generated lock file for that normal Python
   environment. It pins those packages and their dependencies to the exact
   versions which have been tested. Do not edit it by hand.
-- `requirements-winexe.txt` is a small, exact Windows-only overlay on the
-  pinned file. It supplies PyInstaller and its dependencies for developers
+- `requirements-winexe.txt` is generated from `requirements-winexe.in`. It includes
+  the normal pins plus PyInstaller and its dependencies for developers
   building `cewe2pdf.exe`.
 
 Create new environments using the [README installation procedure](../README.md#install).
 
-GitHub Actions uses `requirements-pinned.txt` for linting and tests, and
+GitHub Actions uses `requirements-pinned.txt` for type checking, linting and tests, and
 `requirements-winexe.txt` for its separate Windows executable build. Therefore,
 when a direct dependency is added or its supported range is changed in
 `requirements.txt`, regenerate the pinned file, run the full tests and the
 Windows executable build, and commit the related files together:
 
 ```
-pip-compile --output-file=requirements-pinned.txt requirements.txt
+python -m piptools compile --allow-unsafe --output-file=requirements-pinned.txt requirements.txt
+python -m piptools compile --allow-unsafe --output-file=requirements-winexe.txt requirements-winexe.in
 ```
 
 When upgrading ReportLab, check the failed-page recovery in
 [`conversion/pages.py`](../conversion/pages.py) against `Canvas._startPage`.
-ReportLab 5.1.0 has no public operation that discards an unfinished page.
+ReportLab 5.1.3 has no public operation that discards an unfinished page.
 The converter uses `_restartAccumulators()`, `init_graphics_state()` and
 an empty `state_stack` to discard pending content, links and transformations
 without publishing the page or advancing the page number. Page numbering
@@ -535,11 +548,12 @@ page and the saved PDF.
 python -m pytest tests/testConversionFailures/test_conversionFailures.py::test_failed_page_is_reported_after_later_pages_are_saved -q
 ```
 
-After regenerating `requirements-pinned.txt`, preserve its PyInstaller-free
-purpose: update `requirements-winexe.txt` only when a PyInstaller build
-dependency changes. `pip-tools` is used only to maintain the lock file, rather
-than to run or build cewe2pdf. Generate the lock with Python 3.12 in a separate
-dependency-maintenance environment.
+Use `--upgrade` on the first command to refresh the normal pins. Regenerate
+the Windows lock whenever those pins or the Windows build dependencies change.
+The latest refresh used pip 26.3 and pip-tools 7.6.2.
+
+Use `pip-tools` only for lock file maintenance. Generate both locks with
+Python 3.12 in a separate dependency-maintenance environment.
 Record the pip/pip-tools versions used when updating the lock, and validate the
 result rather than treating an old local tool version as a permanent requirement.
 
