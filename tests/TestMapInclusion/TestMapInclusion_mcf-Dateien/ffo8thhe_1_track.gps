@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includedTrack>
+    <trk>
+        <name>Fly osl til cph</name>
+        <shape>linestring</shape>
+        <trkseg>
+            <compressedPoints>11.0996753542,60.19786535,0,1797335949732
+11.4875020777,59.1593170166,0,1797335949732
+11.8753288013,58.052444458,0,1797335949732
+12.2631555248,56.8712615967,0,1797335949732
+12.6509822484,55.6091282,0,1797335949732</compressedPoints>
+        </trkseg>
+    </trk>
+</includedTrack>

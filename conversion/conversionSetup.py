@@ -270,7 +270,10 @@ def prepareConversion(albumname, mcfxTmpDir, appDataDir, state: ConversionState,
     fotobook = mcf.getroot()
     CeweInfo.ensureAcceptableAlbumMcf(fotobook, albumname, mcfxmlname, mcfxFormat)
     productStyle = ProductInfo.pdfStyleFromMcf(fotobook)
-    reportMcfFindings(auditMcfContent(fotobook))
+    article = fotobook.find('articleConfig')
+    normalPages = article.get('normalpages', '') if article is not None else ''
+    albumPages = int(normalPages) if ProductInfo.isAlbumProduct(productStyle) and normalPages.isdecimal() else 0
+    reportMcfFindings(auditMcfContent(fotobook), albumPages)
 
     clipartFiles = {}
     passepartoutFolders = tuple[str]()

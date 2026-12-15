@@ -9,11 +9,13 @@ from conversion.pageSelection import describePageRanges
 
 _MAX_FINDINGS = 20
 _MAX_RANGES = 8
+_LIVE_MAP = ('Unsupported area', 'osm')
 
 # Recognition only means we have investigated the structure. For example,
 # smart layouts describe editor state and the spine logo is deliberately omitted.
 # See documents/CodexAnalysis/MCF_DATA_AUDIT.md for the underlying evidence.
 _AREA_CONTENT = {
+    'osm': 'osm',
     'textarea': 'text',
     'spinetextarea': 'text',
     'imagearea': 'image',
@@ -47,7 +49,10 @@ def _name(value):
 
 def _areaFindings(area):
     areaType = area.get('areatype')
-    if not areaType:
+    if areaType == 'osm':
+        # One omitted map per area, regardless of how many tracks it contains.
+        yield _LIVE_MAP
+    elif not areaType:
         yield 'Missing attribute', 'area/@areatype'
     elif areaType not in _AREA_CONTENT:
         yield 'Unknown area type', _name(areaType)
@@ -90,19 +95,48 @@ def auditMcfContent(fotobook) -> McfAuditReport:
     return report
 
 
-def reportMcfFindings(report: McfAuditReport):
-    """Emit one bounded warning, only when the album contains surprises."""
+def _mapLocations(counts, albumPages):
+    # Only interior even-numbered album records describe a pair. Do not
+    # invent a facing page for the final page, a cover or another product.
+    numbers = sorted(number for number in counts if number is not None)
+    spreadStarts = range(2, albumPages, 2)
+    if numbers and None not in counts and all(number in spreadStarts for number in numbers):
+        pairs = [f'{number}/{number + 1}' for number in numbers[:_MAX_RANGES]]
+        if len(numbers) > _MAX_RANGES:
+            return 'MCF double pages ' + ', '.join(pairs) + ', ...'
+        if len(pairs) == 1:
+            return f'MCF double page {pairs[0]}'
+        return 'MCF double pages ' + ', '.join(pairs[:-1]) + ' and ' + pairs[-1]
+    return 'MCF pagenr ' + _pageLocations(counts)
+
+
+def _pageLocations(counts):
+    ranges = describePageRanges(number for number in counts if number is not None)
+    if None in counts:
+        ranges.append('unnumbered')
+    locations = ', '.join(ranges[:_MAX_RANGES])
+    if len(ranges) > _MAX_RANGES:
+        locations += ', ...'
+    return locations
+
+
+def reportMcfFindings(report: McfAuditReport, albumPages=0):
+    """Warn about omitted maps separately from unfamiliar content."""
+    if _LIVE_MAP in report:
+        report = report.copy()
+        maps = report.pop(_LIVE_MAP)
+        count = maps.total()
+        noun = 'map' if count == 1 else 'maps'
+        logging.warning(
+            f'CEWE live maps are not supported. This album contains {count} live {noun} '
+            f'on {_mapLocations(maps, albumPages)}. The PDF omits live maps. '
+            'To include them, insert finished maps as ordinary images.')
     if not report:
         return
     lines = ['Unrecognised or unexpected MCF content in the whole album. '
         'Some features may be missing from the PDF.']
     for (category, name), counts in sorted(report.items())[:_MAX_FINDINGS]:
-        ranges = describePageRanges(number for number in counts if number is not None)
-        if None in counts:
-            ranges.append('unnumbered')
-        locations = ', '.join(ranges[:_MAX_RANGES])
-        if len(ranges) > _MAX_RANGES:
-            locations += ', ...'
+        locations = _pageLocations(counts)
         count = counts.total()
         noun = 'occurrence' if count == 1 else 'occurrences'
         lines.append(f'  {category} {name} ({count} {noun}, MCF pagenr {locations})')

@@ -20,6 +20,10 @@ def _fixtureAlbums():
     # Avoid generated extractions, temporary experiments and album resources.
     for pattern in ('test*/*', 'unittest*/*', 'testCalendar/*/*', 'testMcfxExtraction/McfOriginals/*'):
         for path in sorted(TESTS.glob(pattern)):
+            # Windows also matches TestMapInclusion under test*. Its dedicated
+            # test expects a warning because the PDF omits the maps.
+            if path.name == 'TestMapInclusion.mcf':
+                continue
             if path.suffix in ('.mcf', '.mcfx') and ' - Copy' not in path.name:
                 yield path
 

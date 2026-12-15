@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includedTrack>
+    <trk>
+        <name>Synthetic Oslo map test</name>
+        <shape>linestring</shape>
+        <trkseg>
+            <compressedPoints>10.72,59.909
+10.725,59.918
+10.741,59.926
+10.752,59.92
+10.767,59.925
+10.773,59.913
+10.755,59.907</compressedPoints>
+        </trkseg>
+    </trk>
+</includedTrack>
