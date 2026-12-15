@@ -13,10 +13,25 @@ from decorations.corners import CornersInfo, applyCornerMask
 from images.utils import autorot
 
 
+def savePhoto(image, destination, quality):
+    """Use the same encoding for file-backed and in-memory photos."""
+    if image.mode in ('RGBA', 'LA', 'P', '1'):
+        image.save(destination, 'PNG')
+    elif image.mode in ('RGB', 'L', 'CMYK'):
+        image.save(destination, 'JPEG', quality=quality)
+    else:
+        with image.convert('RGBA') as converted:
+            converted.save(destination, 'PNG')
+
+
 def cropAndResize(image, cutout, size, resolution, resampling):
     """Preserve CEWE crop rounding and the converter's downsample threshold."""
     left, top, scale = cutout
     width, height = size
+    # Pillow clips values above 255 on direct conversion to RGB. Map the
+    # entire unsigned 16-bit range before resampling, masking or applying alpha.
+    if image.mode.startswith('I;16'):
+        image = image.convert('I').point(lambda value: (value + 128) / 257).convert('L')
     cropped = image.crop((int(0.5 - left / scale), int(0.5 - top / scale),
         int(0.5 - left / scale + width / scale), int(0.5 - top / scale + height / scale)))
     target = (int(0.5 + width * resolution / 254.0), int(0.5 + height * resolution / 254.0))
@@ -82,7 +97,7 @@ def preparePhoto(request):
         if final is not rounded:
             images.callback(final.close)
         with BytesIO() as encoded:
-            final.save(encoded, 'PNG' if final.mode in ('RGBA', 'P') else 'JPEG', quality=request.quality)
+            savePhoto(final, encoded, request.quality)
             # The returned pixels are owned independently of all job intermediates.
             return PreparedPhoto(final.copy(), encoded.getvalue())
 

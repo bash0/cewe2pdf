@@ -78,7 +78,8 @@ def test_mirrored_frame_mask_opening_and_shadow(tmp_path, mirror, rotation,
         assert shadows[0].getpixel((left + 12, top + 12)) == (60, 84, 100, 255)
         assert canvas.translate.call_args_list[1] == call(left + 20 - 50, 50 - top - 15)
         assert canvas.rotate.call_args_list[0] == call(-rotation)
-        assert canvas.rotate.call_args_list[-1] == call(rotation)
+        assert canvas.method_calls[0] == call.saveState()
+        assert canvas.method_calls[-1] == call.restoreState()
         with Image.open(state.temporary_files[0]) as maskedPhoto:
             assert maskedPhoto.getpixel((12, 12)) == (60, 84, 100, 255)
             assert maskedPhoto.getpixel((holePixel[0] - left, holePixel[1] - top))[3] == 0

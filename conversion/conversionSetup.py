@@ -20,6 +20,7 @@ from lxml import etree
 from conversion.ceweInfo import CeweInfo, ProductInfo, PdfProductStyle
 from conversion.conversionState import ConversionState
 from conversion.errors import ConversionError
+from conversion.mcfAudit import auditMcfContent, reportMcfFindings
 from calendars.entries import CalendarEntries, loadCalendarEntries
 from calendars.names import CalendarNames, loadCalendarNames
 from calendars.layouts import (CalendarLayouts, applyCalendarLayoutSubstitutions,
@@ -269,6 +270,7 @@ def prepareConversion(albumname, mcfxTmpDir, appDataDir, state: ConversionState,
     fotobook = mcf.getroot()
     CeweInfo.ensureAcceptableAlbumMcf(fotobook, albumname, mcfxmlname, mcfxFormat)
     productStyle = ProductInfo.pdfStyleFromMcf(fotobook)
+    reportMcfFindings(auditMcfContent(fotobook))
 
     clipartFiles = {}
     passepartoutFolders = tuple[str]()

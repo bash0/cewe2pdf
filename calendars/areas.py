@@ -16,6 +16,7 @@ from reportlab.lib import fonts as reportlabFonts
 from reportlab.pdfbase import pdfmetrics
 from reportlab.lib.utils import ImageReader
 
+from conversion.mcfNumbers import mcfFloat
 from conversion.renderContext import RenderContext
 from .layouts import CalendarCellLayout, CalendarLayouts
 from .entries import (CalendarEntries, calendarEventsForYear,
@@ -52,10 +53,10 @@ class CalendarBounds:
     def fromArea(cls, area, pageHeight, context: RenderContext):
         """Read CEWE's top-left-origin position as a ReportLab rectangle."""
         position = area.find('position')
-        left = float(position.get('left').replace(',', '.'))
-        top = float(position.get('top').replace(',', '.'))
-        width = float(position.get('width').replace(',', '.'))
-        height = float(position.get('height').replace(',', '.'))
+        left = mcfFloat(position, 'left')
+        top = mcfFloat(position, 'top')
+        width = mcfFloat(position, 'width')
+        height = mcfFloat(position, 'height')
         scale = context.mcf_to_reportlab
         return cls(left * scale, (pageHeight - top - height) * scale,
                    width * scale, height * scale)

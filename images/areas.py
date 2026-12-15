@@ -13,11 +13,12 @@ import cairosvg
 from clipart.catalog import getClipConfig, loadClipart
 from clipart.areas import hasEnabledShadow, insertClipartFile
 from conversion.conversionState import ConversionState
+from conversion.mcfNumbers import mcfFloat
 from conversion.renderContext import RenderContext
 from decorations.corners import CornerShape, applyCornerMask, getCornersInfo
 from decorations.passepartout import Passepartout
 from images.utils import autorot, getMapUrlFromExif
-from images.preparation import PhotoPreparationBatch, PhotoRequest, applyOpacity, cropAndResize
+from images.preparation import PhotoPreparationBatch, PhotoRequest, applyOpacity, cropAndResize, savePhoto
 from infrastructure.configUtils import getConfigurationBool, getConfigurationInt
 
 
@@ -29,7 +30,7 @@ def _getDecorationOpacity(area):
 
     alphaText = decoration.get('alpha')
     try:
-        return max(0, min(1, float(alphaText)))
+        return max(0, min(1, mcfFloat(decoration, 'alpha')))
     except ValueError:
         logging.warning('Ignoring invalid image decoration alpha %r', alphaText)
         return 1
@@ -54,10 +55,7 @@ def _photoReader(image, context, state, preparedPhoto):
     temporaryImage = tempfile.NamedTemporaryFile()  # pylint: disable=consider-using-with
     temporaryImage.close()  # PIL must reopen it on Windows.
     state.temporary_files.append(temporaryImage.name)
-    if image.mode in ('RGBA', 'P'):
-        image.save(temporaryImage.name, 'PNG')
-    else:
-        image.save(temporaryImage.name, 'JPEG', quality=context.image_quality)
+    savePhoto(image, temporaryImage.name, context.image_quality)
     return ImageReader(temporaryImage.name)
 
 
@@ -71,6 +69,30 @@ def _resolveImagePath(filename, imageDirectory, mcfBaseFolder):
     # filenames too. Decode only the saved filename, never the album folder.
     decodedPath = os.path.join(mcfBaseFolder, imageDirectory, unquote(filename))
     return decodedPath if os.path.isfile(decodedPath) else path
+
+
+def _openPhoto(imagePath):
+    if not imagePath.lower().endswith('.svg'):
+        return PIL.Image.open(imagePath)
+    with open(imagePath, 'rb') as svgFile:
+        pngData = cairosvg.svg2png(bytestring=svgFile.read())
+    image = PIL.Image.open(BytesIO(pngData))
+    image.load()
+    return image
+
+
+def _photoCutout(imageTag):
+    filename = imageTag.get('filename')
+    cutout = imageTag.find('cutout')
+    if cutout is None:
+        raise ValueError(f'Image {filename!r} has no cutout')
+    try:
+        left, top, scale = (mcfFloat(cutout, key) for key in ('left', 'top', 'scale'))
+    except ValueError as error:
+        raise ValueError(f'Image {filename!r}: {error}') from error
+    if scale <= 0:
+        raise ValueError(f'Image {filename!r} has invalid cutout scale {scale}')
+    return left, top, scale
 
 
 def preparePagePhotos(areas, imageDirectory, mcfBaseFolder, context, state):
@@ -100,10 +122,8 @@ def preparePagePhotos(areas, imageDirectory, mcfBaseFolder, context, state):
                 corners = getCornersInfo(area)
                 if any(corner.shape == CornerShape.Unknown for corner in corners):
                     continue  # Unknown-corner diagnostics stay in paint order.
-                cutout = imageTag.find('cutout')
-                yield imageTag, PhotoRequest(path,
-                    tuple(float(cutout.get(key).replace(',', '.')) for key in ('left', 'top', 'scale')),
-                    tuple(float(position.get(key).replace(',', '.')) for key in ('width', 'height')),
+                yield imageTag, PhotoRequest(path, _photoCutout(imageTag),
+                    tuple(mcfFloat(position, key) for key in ('width', 'height')),
                     context.image_resolution, context.image_resampling_filter,
                     context.image_quality, corners, _getDecorationOpacity(area))
 
@@ -143,9 +163,9 @@ def _drawPassepartoutShadow(photo, imageTag, area, xmlInfo, pdf, context, state,
             or getConfigurationBool(context.default_config_section, 'noShadows', 'False')):
         return False
     position = area.find('position')
-    areaWidth = float(position.get('width').replace(',', '.'))
-    areaHeight = float(position.get('height').replace(',', '.'))
-    areaRotation = float(position.get('rotation'))
+    areaWidth = mcfFloat(position, 'width')
+    areaHeight = mcfFloat(position, 'height')
+    areaRotation = mcfFloat(position, 'rotation')
     colorReplacements, flipX, flipY = getClipConfig(imageTag)
     shadowImage = Passepartout.createShadowImage(photo, xmlInfo, areaWidth, areaHeight,
         int(_getDecorationOpacity(area) * 255), colorReplacements, context, flipX, flipY)
@@ -179,7 +199,7 @@ def _drawEmptyImageFrame(imageTag, area, pdf, centre, context, state):
     if info is None or info.clipartFile is None:
         return
     position = area.find('position')
-    width, height, rotation = (float(position.get(name, '0').replace(',', '.'))
+    width, height, rotation = (mcfFloat(position, name, '0')
         for name in ('width', 'height', 'rotation'))
     replacements, flipX, flipY = getClipConfig(imageTag)
     pdf.saveState()
@@ -222,15 +242,12 @@ def processAreaImageTag(imageTag, area, areaHeight, areaRot, areaWidth, imageDir
         # rendering; the missing image is reported for ordinary photos too.
         logging.warning(f'Could not find image file {imagePath}; image omitted.')
         return
-    if preparedPhoto is not None:
-        image = preparedPhoto.image
-    elif imagePath.lower().endswith('.svg'):
-        with open(imagePath, 'rb') as svgFile:
-            pngData = cairosvg.svg2png(bytestring=svgFile.read())
-        image = PIL.Image.open(BytesIO(pngData))
-        image.load()
+    if preparedPhoto is None:
+        cutout = _photoCutout(imageTag)
+        image = _openPhoto(imagePath)
     else:
-        image = PIL.Image.open(imagePath)
+        image = preparedPhoto.image
+        cutout = None
 
     geoLinkUrl = (getMapUrlFromExif(image, context.geo_link_url_template)
                   if context.geo_links_enabled else None)
@@ -248,10 +265,6 @@ def processAreaImageTag(imageTag, area, areaHeight, areaRot, areaWidth, imageDir
     # the original photograph.
     if preparedPhoto is None:
         image = autorot(image)
-    imageLeft = float(imageTag.find('cutout').get('left').replace(',', '.'))
-    imageTop = float(imageTag.find('cutout').get('top').replace(',', '.'))
-    imageScale = float(imageTag.find('cutout').get('scale'))
-
     passepartoutId = imageTag.get('passepartoutDesignElementId')
     passepartoutInfo = None
     frameClipartFileName = None
@@ -288,7 +301,7 @@ def processAreaImageTag(imageTag, area, areaHeight, areaRot, areaWidth, imageDir
     if preparedPhoto is None:
         # Pillow fills out-of-source crops with black, including the exceptional
         # passepartout case. Mask geometry uses the fotoarea's crop dimensions.
-        image = cropAndResize(image, (imageLeft, imageTop, imageScale),
+        image = cropAndResize(image, cutout,
             (imageCropWidth_mcfunit, imageCropHeight_mcfunit), resolution, context.image_resampling_filter)
         image.load()
         if maskClipartFileName is not None:
@@ -300,55 +313,56 @@ def processAreaImageTag(imageTag, area, areaHeight, areaRot, areaWidth, imageDir
     imageReader = _photoReader(image, context, state, preparedPhoto)
 
     logging.debug(f"image: {imageTag.get('filename')}")
-    pdf.translate(imageTransx, transy)
-    pdf.rotate(-areaRot)
+    pdf.saveState()
+    try:
+        pdf.translate(imageTransx, transy)
+        pdf.rotate(-areaRot)
 
-    frameShiftX_mcf = -(frameDeltaX_mcfunit -
-        ((areaWidth - imageCropWidth_mcfunit) - frameDeltaX_mcfunit)) / 2
-    frameShiftY_mcf = (frameDeltaY_mcfunit -
-        ((areaHeight - imageCropHeight_mcfunit) - frameDeltaY_mcfunit)) / 2
+        frameShiftX_mcf = -(frameDeltaX_mcfunit -
+            ((areaWidth - imageCropWidth_mcfunit) - frameDeltaX_mcfunit)) / 2
+        frameShiftY_mcf = (frameDeltaY_mcfunit -
+            ((areaHeight - imageCropHeight_mcfunit) - frameDeltaY_mcfunit)) / 2
 
-    # Paint one shadow behind both foreground components before applying the
-    # photo's fotoarea offset. Mask-only passepartouts retain the photo path.
-    hasFrameShadow = _drawPassepartoutShadow(
-        image, imageTag, area, passepartoutInfo, pdf, context, state, drawShadow)
-    pdf.translate(-frameShiftX_mcf * mcf2rl, -frameShiftY_mcf * mcf2rl)
+        # Paint one shadow behind both foreground components before applying the
+        # photo's fotoarea offset. Mask-only passepartouts retain the photo path.
+        hasFrameShadow = _drawPassepartoutShadow(
+            image, imageTag, area, passepartoutInfo, pdf, context, state, drawShadow)
+        pdf.translate(-frameShiftX_mcf * mcf2rl, -frameShiftY_mcf * mcf2rl)
 
-    if not hasFrameShadow:
+        if not hasFrameShadow:
+            for decorationTag in area.findall('decoration'):
+                drawShadow(decorationTag, areaHeight, areaWidth, pdf, context, state,
+                    image, imageCropWidth_mcfunit, imageCropHeight_mcfunit,
+                    areaRotation=areaRot)
+
+        pdf.drawImage(imageReader,
+                      mcf2rl * -0.5 * imageCropWidth_mcfunit,
+                      mcf2rl * -0.5 * imageCropHeight_mcfunit,
+                      width=mcf2rl * imageCropWidth_mcfunit,
+                      height=mcf2rl * imageCropHeight_mcfunit, mask='auto')
+        if geoLinkUrl is not None:
+            # Relative coordinates use the photograph's existing CEWE transforms,
+            # including rotation and double-page positioning.
+            hotspotSize_mcfunit = min(
+                context.geo_link_hotspot_size_mm * 10,
+                imageCropWidth_mcfunit, imageCropHeight_mcfunit)
+            left = -0.5 * imageCropWidth_mcfunit
+            top = 0.5 * imageCropHeight_mcfunit
+            pdf.linkURL(
+                geoLinkUrl,
+                (mcf2rl * left,
+                 mcf2rl * (top - hotspotSize_mcfunit),
+                 mcf2rl * (left + hotspotSize_mcfunit),
+                 mcf2rl * top),
+                relative=True, thickness=0)
+        pdf.translate(frameShiftX_mcf * mcf2rl, frameShiftY_mcf * mcf2rl)
+
+        if frameClipartFileName is not None:
+            insertClipartFile(frameClipartFileName, colorReplacements, 0, areaWidth,
+                              areaHeight, frameAlpha, pdf, 0, 0, flipX, flipY,
+                              None, context)
+
         for decorationTag in area.findall('decoration'):
-            drawShadow(decorationTag, areaHeight, areaWidth, pdf, context, state,
-                image, imageCropWidth_mcfunit, imageCropHeight_mcfunit,
-                areaRotation=areaRot)
-
-    pdf.drawImage(imageReader,
-                  mcf2rl * -0.5 * imageCropWidth_mcfunit,
-                  mcf2rl * -0.5 * imageCropHeight_mcfunit,
-                  width=mcf2rl * imageCropWidth_mcfunit,
-                  height=mcf2rl * imageCropHeight_mcfunit, mask='auto')
-    if geoLinkUrl is not None:
-        # Relative coordinates use the photograph's existing CEWE transforms,
-        # including rotation and double-page positioning.
-        hotspotSize_mcfunit = min(
-            context.geo_link_hotspot_size_mm * 10,
-            imageCropWidth_mcfunit, imageCropHeight_mcfunit)
-        left = -0.5 * imageCropWidth_mcfunit
-        top = 0.5 * imageCropHeight_mcfunit
-        pdf.linkURL(
-            geoLinkUrl,
-            (mcf2rl * left,
-             mcf2rl * (top - hotspotSize_mcfunit),
-             mcf2rl * (left + hotspotSize_mcfunit),
-             mcf2rl * top),
-            relative=True, thickness=0)
-    pdf.translate(frameShiftX_mcf * mcf2rl, frameShiftY_mcf * mcf2rl)
-
-    if frameClipartFileName is not None:
-        insertClipartFile(frameClipartFileName, colorReplacements, 0, areaWidth,
-                          areaHeight, frameAlpha, pdf, 0, 0, flipX, flipY,
-                          None, context)
-
-    for decorationTag in area.findall('decoration'):
-        drawBorders(decorationTag, areaHeight, areaWidth, pdf, context, cornersInfo)
-
-    pdf.rotate(areaRot)
-    pdf.translate(-imageTransx, -transy)
+            drawBorders(decorationTag, areaHeight, areaWidth, pdf, context, cornersInfo)
+    finally:
+        pdf.restoreState()

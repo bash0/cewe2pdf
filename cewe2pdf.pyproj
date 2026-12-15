@@ -501,6 +501,8 @@
     <Compile Include="infrastructure\mcfx_archive.py" />
     <Compile Include="utilities\mcfxextract\__init__.py" />
     <Compile Include="utilities\mcfxextract\mcfxextract.py" />
+    <Compile Include="conversion\mcfAudit.py" />
+    <Compile Include="conversion\mcfNumbers.py" />
     <Compile Include="conversion\pageElements.py" />
     <Compile Include="conversion\pageLabels.py" />
     <Compile Include="conversion\pageSelection.py" />
@@ -539,6 +541,7 @@
     <Compile Include="tests\testLetterSpacing\test_letterSpacing.py" />
     <Compile Include="tests\testLineHeight\test_lineHeight.py" />
     <Compile Include="tests\testLists\test_lists.py" />
+    <Compile Include="tests\testMcfAudit\test_mcfAudit.py" />
     <Compile Include="tests\testMcfxExtraction\test_McfxExtraction.py" />
     <Compile Include="tests\testMcfxExtraction\test_mcfxextract.py" />
     <Compile Include="tests\testMemoryCards\test_memoryCards.py" />
@@ -761,6 +764,7 @@
     <Folder Include="tests\testEmptyPageOne\" />
     <Folder Include="tests\testEmptyPageOne\test_emptyPageOne_mcf-Dateien\" />
     <Folder Include="tests\testFontDoesNotExist\" />
+    <Folder Include="tests\testMcfAudit\" />
     <Folder Include="tests\testMcfxExtraction\" />
     <Folder Include="tests\testMcfxExtraction\McfOriginals\" />
     <Folder Include="tests\testMcfxExtraction\McfOriginals\testMcfxExtraction_mcf-Dateien\" />
