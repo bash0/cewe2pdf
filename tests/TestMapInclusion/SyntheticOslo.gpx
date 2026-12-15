@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="cewe2pdf test fixture">
+  <trk>
+    <name>Synthetic Oslo map test</name>
+    <trkseg>
+      <trkpt lat="59.909" lon="10.72"/>
+      <trkpt lat="59.918" lon="10.725"/>
+      <trkpt lat="59.926" lon="10.741"/>
+      <trkpt lat="59.92" lon="10.752"/>
+      <trkpt lat="59.925" lon="10.767"/>
+      <trkpt lat="59.913" lon="10.773"/>
+      <trkpt lat="59.907" lon="10.755"/>
+    </trkseg>
+  </trk>
+</gpx>

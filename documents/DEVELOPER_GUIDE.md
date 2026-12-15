@@ -164,6 +164,12 @@ structural name and stored page number. Only the log summary is limited to
 direct children of pages, areas, images and image backgrounds, plus area types
 and image attributes. It does not descend into text HTML or calendar schemas.
 
+Live maps are the exception to silent handling of familiar structures.
+The audit counts each `osm` area once and issues a separate omission warning.
+For interior album spreads it names both pages. For other products, mixed
+locations and unpaired records it retains the stored MCF page numbers.
+See the [map fixture and rationale](CodexAnalysis/MCF_DATA_AUDIT.md#live-maps).
+
 Recognition is independent of rendering support. Investigate unfamiliar fields
 before adding them to the catalogue, using the
 [MCF data audit](CodexAnalysis/MCF_DATA_AUDIT.md) for context. Keep the audit

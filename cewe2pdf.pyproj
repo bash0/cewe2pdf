@@ -277,6 +277,12 @@
     <Content Include="tests\testLists\previous_result_pdfs\testlists.mcf.20260813S.pdf" />
     <Content Include="tests\testLists\testlists.mcf" />
     <Content Include="tests\testlists\testlists_mcf-Dateien\folderid.xml" />
+    <Content Include="tests\TestMapInclusion\cewe2pdf.ini" />
+    <Content Include="tests\TestMapInclusion\SyntheticOslo.gpx" />
+    <Content Include="tests\TestMapInclusion\TestMapInclusion.mcf" />
+    <Content Include="tests\TestMapInclusion\TestMapInclusion_mcf-Dateien\92wy0wzg_1_track.gps" />
+    <Content Include="tests\TestMapInclusion\TestMapInclusion_mcf-Dateien\ffo8thhe_1_track.gps" />
+    <Content Include="tests\TestMapInclusion\TestMapInclusion_mcf-Dateien\folderid.xml" />
     <Content Include="tests\testMemoryCards\cewe2pdf.ini" />
     <Content Include="tests\testMemoryCards\previous_result_pdfs\testMemoryCards.mcf.20260813S.pdf" />
     <Content Include="tests\testMemoryCards\testMemoryCards.mcf" />
@@ -544,6 +550,7 @@
     <Compile Include="tests\testMcfAudit\test_mcfAudit.py" />
     <Compile Include="tests\testMcfxExtraction\test_McfxExtraction.py" />
     <Compile Include="tests\testMcfxExtraction\test_mcfxextract.py" />
+    <Compile Include="tests\TestMapInclusion\test_mapInclusion.py" />
     <Compile Include="tests\testMemoryCards\test_memoryCards.py" />
     <Compile Include="tests\testNoCewe\test_noCewe.py" />
     <Compile Include="tests\testPageNumbers\test_pagenumbers.py" />
@@ -706,6 +713,8 @@
     <Folder Include="tests\testLists\" />
     <Folder Include="tests\testLists\previous_result_pdfs\" />
     <Folder Include="tests\testlists\testlists_mcf-Dateien\" />
+    <Folder Include="tests\TestMapInclusion\" />
+    <Folder Include="tests\TestMapInclusion\TestMapInclusion_mcf-Dateien\" />
     <Folder Include="tests\testMemoryCards\" />
     <Folder Include="tests\testMemoryCards\previous_result_pdfs\" />
     <Folder Include="tests\testMemoryCards\testMemoryCards_mcf-Dateien\" />

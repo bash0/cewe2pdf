@@ -212,6 +212,35 @@ selection will not be implemented until a real user need is demonstrated.
 Further calendar work is low priority; see the
 [calendar rationale](../PROJECT_CONTEXT.md#calendars).
 
+### Live maps
+
+The [map album](../../tests/TestMapInclusion/TestMapInclusion.mcf) was saved
+with CEWE 8.1.3 after the original inventory. The editor stored four
+`area[@areatype="osm"]` records, each with a `position`, a `decoration` and an
+`osm` child. The records for pages 2 and 4 each hold both sides of a spread.
+The album has no rendered map images or tile resources.
+
+| Page | Saved map instructions |
+| --- | --- |
+| 2 | `styling="default_plus"`, no scale or effect |
+| 3 | Same centre and zoom, `topo_plus`, scale enabled, brightness −26, contrast 17 and saturation 0 |
+| 4 | Imported seven-point GPX track, arrow marker, `croppingOpacity="131"` |
+| 5 | Five-point flight path, disk marker and sepia strength 75 |
+
+The `osm` attributes include latitude, longitude, `rawZoom`, `zoomSelector`,
+`styling`, `paintAScale` and `effect`. Both routes use
+`osm/gpxtrack/configuredTrack/trk/include` to reference a separate XML
+`.gps` resource. Line and marker settings stay in the MCF. The external
+`includedTrack/trk/trkseg/compressedPoints` contains newline-separated
+longitude and latitude pairs, with two additional fields in the flight example.
+The file records style names but does not identify every underlying data source.
+
+Reproducing the result would require a map renderer and external geographic
+data. The converter omits live maps and warns once per prepared album.
+The [regression test](../../tests/TestMapInclusion/test_mapInclusion.py)
+checks the spread numbers and surrounding text in both PDF layouts. A map
+inserted as an ordinary image follows the existing photo path.
+
 ### Spine logo
 
 `fotobook/@useSpineLogo` has both `0` and `1`, but is not read. Five stand-alone

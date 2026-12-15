@@ -399,14 +399,26 @@ Check the affected content against the editor. The counts and `MCF pagenr`
 values refer to stored XML records. One record can describe both sides of a
 spread, and the warning can include pages outside your selection.
 
-Familiar structures produce no audit message. This includes known omissions
-such as the spine logo. The check cannot establish whether every feature is
-reproduced. See the [MCF data audit](documents/CodexAnalysis/MCF_DATA_AUDIT.md)
+Most familiar structures, including the deliberately omitted spine logo,
+produce no audit message. [Live maps](#live-maps) have a dedicated warning
+because an entire map can be missing. The check cannot establish whether
+every feature is reproduced. See the [MCF data audit](documents/CodexAnalysis/MCF_DATA_AUDIT.md)
 for known limitations.
 
 ## Feature implementations
 
 CEWE's branding logo on the spine is deliberately omitted from PDF output.
+
+### Live maps
+
+cewe2pdf does not implement CEWE's live map renderer. It cannot fetch map
+tiles or draw GPX tracks, flight paths and scales from map instructions.
+The warning counts live maps across the whole album, even for a partial
+conversion. For example, MCF double pages 2/3 and 4/5 identify the two
+spreads containing the maps, regardless of the PDF page layout.
+
+For reliable PDF output, insert a finished map as an ordinary image.
+Optional links from GPS-tagged photographs are a separate feature.
 
 ### Background fitting
 
