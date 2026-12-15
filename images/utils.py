@@ -31,23 +31,20 @@ def autorot(im):
     exifdict = im.getexif()
     if exifdict is not None and ExifRotationTag in list(exifdict.keys()):
         orientation = exifdict[ExifRotationTag]
-        # The PIL.Image values must be dynamic in some way so disable pylint no-member
         if orientation == 2:
-            im = im.transpose(PIL.Image.FLIP_LEFT_RIGHT) # pylint: disable=no-member
+            im = im.transpose(PIL.Image.Transpose.FLIP_LEFT_RIGHT)
         elif orientation == 3:
-            im = im.transpose(PIL.Image.ROTATE_180) # pylint: disable=no-member
+            im = im.transpose(PIL.Image.Transpose.ROTATE_180)
         elif orientation == 4:
-            im = im.transpose(PIL.Image.FLIP_TOP_BOTTOM) # pylint: disable=no-member
+            im = im.transpose(PIL.Image.Transpose.FLIP_TOP_BOTTOM)
         elif orientation == 5:
-            im = im.transpose(PIL.Image.FLIP_TOP_BOTTOM) # pylint: disable=no-member
-            im = im.transpose(PIL.Image.ROTATE_90) # pylint: disable=no-member
+            im = im.transpose(PIL.Image.Transpose.TRANSPOSE)
         elif orientation == 6:
-            im = im.transpose(PIL.Image.ROTATE_270) # pylint: disable=no-member
+            im = im.transpose(PIL.Image.Transpose.ROTATE_270)
         elif orientation == 7:
-            im = im.transpose(PIL.Image.FLIP_LEFT_RIGHT) # pylint: disable=no-member
-            im = im.transpose(PIL.Image.ROTATE_90) # pylint: disable=no-member
+            im = im.transpose(PIL.Image.Transpose.TRANSVERSE)
         elif orientation == 8:
-            im = im.transpose(PIL.Image.ROTATE_90) # pylint: disable=no-member
+            im = im.transpose(PIL.Image.Transpose.ROTATE_90)
     return im
 
 

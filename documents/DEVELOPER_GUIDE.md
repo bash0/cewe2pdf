@@ -141,6 +141,10 @@ Leaving the batch cancels queued work, joins running jobs and closes unused
 results before session cleanup. Masks, SVGs, backgrounds and GPS-enabled photos
 retain the serial path. See [measurements and limits](RENDERING_OPTIMISATION.md).
 
+For JPEG photos and the first frame of MPO files, `images.utils.autorot`
+applies EXIF orientation before cropping. Orientation 5 reflects across the
+top-left to bottom-right diagonal and 7 across the opposite diagonal.
+
 Use `mcfFloat` for decimal attributes in CEWE XML. This accepts decimal
 commas and points in product diagnostics, page and area dimensions, page
 number margins, calendar font percentages, background rotation and the
