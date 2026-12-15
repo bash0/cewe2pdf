@@ -220,6 +220,10 @@ def test_reportsKnownAlbumProductAndItsCoverDifferenceOnOneLine(caplog):
     """The product summary includes a meaningful cover difference once."""
     fotobook = _testFotobook()
 
+    # The diagnostic must group equivalent comma and point dimensions together.
+    size = fotobook.find("page[@type='normalpage']/bundlesize")
+    size.set('width', '4100,0')
+    size.set('height', '2700,0')
     ProductInfo.reportMcfProduct(fotobook, PdfProductStyle.AlbumSingleSide)
 
     assert caplog.text.count('Product ALB98 (known; AlbumSingleSide)') == 1

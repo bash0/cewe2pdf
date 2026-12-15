@@ -46,10 +46,18 @@ def test_failed_page_is_reported_after_later_pages_are_saved(album, tmp_path):
         page_number = args[7]
         visited.append(page_number)
         if page_number == 2:
+            # Simulate failure inside an unfinished graphics operation. Neither
+            # the annotation nor the saved transform belongs to the next page.
+            args[9].saveState()
+            args[9].linkURL('https://example.org/partial', (10, 10, 50, 30))
             args[9].drawString(10, 30, 'Partial page')
             args[9].translate(1000, 1000)
             state.temporary_files.append(str(temporary))
             raise ValueError()  # An exception need not have args[0] or a message.
+        if page_number == 3:
+            assert args[9].getPageNumber() == 2
+            assert args[9].absolutePosition(10, 10) == (10, 10)
+            assert not args[9].state_stack
         args[9].drawString(10, 10, f'Page {page_number}')
 
     with patch('cewe2pdf.processElements', side_effect=draw), \
@@ -65,6 +73,7 @@ def test_failed_page_is_reported_after_later_pages_are_saved(album, tmp_path):
     index.assert_not_called()
     with pymupdf.open(output) as document:
         assert len(document) == 2
+        assert not document[1].get_links()
         assert 'Partial page' not in document[1].get_text()
         assert 'Page 3' in document[1].get_text()
 

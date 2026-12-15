@@ -17,6 +17,7 @@ from lxml import etree
 from PIL import Image
 
 from clipart.areas import rasteriseClipart
+from conversion.mcfNumbers import mcfFloat
 from infrastructure.extraLoggers import configlogger
 
 class Passepartout():
@@ -86,10 +87,10 @@ class Passepartout():
                 clipartFile = None
             fotoareaElement = typeElement.find('fotoarea')
             if fotoareaElement is not None:
-                fotoarea_height = float(fotoareaElement.get('height'))
-                fotoarea_width = float(fotoareaElement.get('width'))
-                fotoarea_x = float(fotoareaElement.get('x'))
-                fotoarea_y = float(fotoareaElement.get('y'))
+                fotoarea_height = mcfFloat(fotoareaElement, 'height')
+                fotoarea_width = mcfFloat(fotoareaElement, 'width')
+                fotoarea_x = mcfFloat(fotoareaElement, 'x')
+                fotoarea_y = mcfFloat(fotoareaElement, 'y')
             else:
                 fotoarea_height = None
                 fotoarea_width = None

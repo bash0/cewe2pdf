@@ -23,7 +23,7 @@ def parseInputPage(fotobook, mcfBaseFolder, backgroundLocations, imageDirectory,
                    page, pageNumber, pageCount, pageType, productStyle, oddPage,
                    state: ConversionState, availableFonts, lastPage,
                    context: RenderContext, processElements: Callable):
-    """Set up one output page, draw its background, then delegate its areas."""
+    """Draw the page background and areas, returning the PDF size in points."""
     mustsee.info(f"Side {pageNumber} ({pageType}): parsing pagenr {page.get('pagenr')} of {pageCount}")
 
     bundleSize = page.find("./bundlesize")
@@ -36,8 +36,8 @@ def parseInputPage(fotobook, mcfBaseFolder, backgroundLocations, imageDirectory,
         # Assume A4 page size.
         pageWidth = 2100
         pageHeight = 2970
-    pdf.setPageSize((context.mcf_to_reportlab * pageWidth,
-                     context.mcf_to_reportlab * pageHeight))
+    pageSize = (context.mcf_to_reportlab * pageWidth, context.mcf_to_reportlab * pageHeight)
+    pdf.setPageSize(pageSize)
 
     # The designElementIDs preceding the background element match it only for
     # an original, unfiltered stock background.
@@ -71,12 +71,13 @@ def parseInputPage(fotobook, mcfBaseFolder, backgroundLocations, imageDirectory,
             pageType == PageProcessingType.FrontInsideCoverBackground:
         # The front inside cover is processed again to draw its elements after
         # this initial background-only pass.
-        return
+        return pageSize
 
     # All elements for each page pair are defined on the even page element.
     processElements(availableFonts, fotobook, imageDirectory, productStyle,
                     mcfBaseFolder, oddPage, page, pageNumber, pageType, pdf,
                     pageHeight, pageWidth, lastPage, context)
+    return pageSize
 
 
 def processPages(fotobook, mcfBaseFolder, imageDirectory, productStyle, pdf, pageCount,
@@ -119,11 +120,11 @@ def _renderResolvedPage(resolvedPage: ResolvedPage, fotobook, mcfBaseFolder,
                         state: ConversionState, availableFonts, context: RenderContext,
                         pageNumberingInfo, processElements: Callable):
     """Render one page which has already been classified by CEWE rules."""
-    parseInputPage(fotobook, mcfBaseFolder, backgroundLocations,
-                   imageDirectory, pdf, resolvedPage.element, resolvedPage.page_number,
-                   pageCount, resolvedPage.page_type, productStyle,
-                   resolvedPage.odd_page, state, availableFonts,
-                   resolvedPage.last_page, context, processElements)
+    pageSize = parseInputPage(fotobook, mcfBaseFolder, backgroundLocations,
+        imageDirectory, pdf, resolvedPage.element, resolvedPage.page_number,
+        pageCount, resolvedPage.page_type, productStyle,
+        resolvedPage.odd_page, state, availableFonts,
+        resolvedPage.last_page, context, processElements)
 
     if resolvedPage.page_type == PageProcessingType.FrontInsideCoverBackground:
         # This prepares the alternative endpaper background for page 1.
@@ -135,13 +136,13 @@ def _renderResolvedPage(resolvedPage: ResolvedPage, fotobook, mcfBaseFolder,
         # CEWE places the final ordinary page and its back inside cover on the
         # same PDF canvas.  The following resolved page will finish it.
         addPageNumber(pageNumberingInfo, pdf, resolvedPage.page_number,
-                      productStyle, resolvedPage.odd_page, context)
+            productStyle, resolvedPage.odd_page, context, pageSize)
         return None
 
     if ProductInfo.isAlbumProduct(productStyle) and resolvedPage.page_type in [
             PageProcessingType.OpeningContentPage, PageProcessingType.RegularPage]:
         addPageNumber(pageNumberingInfo, pdf, resolvedPage.page_number,
-                      productStyle, resolvedPage.odd_page, context)
+            productStyle, resolvedPage.odd_page, context, pageSize)
 
     if not ProductInfo.isAlbumProduct(productStyle):
         pdf.showPage()

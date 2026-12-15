@@ -6,6 +6,7 @@ import reportlab.lib.styles
 from reportlab.lib.styles import ParagraphStyle
 from conversion.ceweInfo import PdfProductStyle
 from conversion.conversionState import ConversionState
+from conversion.mcfNumbers import mcfFloat
 from conversion.renderContext import RenderContext
 from decorations.colorFrame import ColorFrame
 from decorations.colorUtils import ReorderColorBytesMcf2Rl
@@ -64,8 +65,8 @@ class PageNumberingInfo:
             logging.error(f"Unrecognised pagenumbering position value {self.position}, reset to 1")
             self.position = 1
         self.format = PageNumberFormat.ToEnum(pageNumberElement.get('format','0'))
-        self.horizontalMargin = float(pageNumberElement.get('margin','50')) * mcf2rl # * 0.1 mm
-        self.verticalMargin = float(pageNumberElement.get('verticalMargin','50')) * mcf2rl # * 0.1 mm
+        self.horizontalMargin = mcfFloat(pageNumberElement, 'margin', '50') * mcf2rl
+        self.verticalMargin = mcfFloat(pageNumberElement, 'verticalMargin', '50') * mcf2rl
         fontfamily = pageNumberElement.get('fontfamily','Liberation Sans')
         self.fontfamily = getAvailableFont(fontfamily, pdf, availableFonts, state)
         self.fontsize = int(pageNumberElement.get('fontsize','12'))
@@ -203,14 +204,13 @@ def horizontalPageNumberAdjustment(pnp, pageNumberingInfo, sideWidth, frameWidth
     return pageNumberingInfo.horizontalMargin
 
 
-def getPageNumberXy(pnp, pageNumberingInfo, pdf, frameWidth, frameHeight, productStyle, oddpage):
-    pagesize = (pdf._pagesize[0],pdf._pagesize[1]) # pagesize in rl units
-    sideHeight = pagesize[1]
+def getPageNumberXy(pnp, pageNumberingInfo, pageSize, frameWidth, frameHeight, productStyle, oddpage):
+    pageWidth, sideHeight = pageSize
     if productStyle == PdfProductStyle.AlbumDoubleSide:
-        sideWidth = pagesize[0] / 2
+        sideWidth = pageWidth / 2
         cx = sideWidth if oddpage else 0 # moving to right hand side for odd pages in double sided
     else:
-        sideWidth = pagesize[0]
+        sideWidth = pageWidth
         cx = 0
 
     # finally can calculate the actual position
@@ -232,8 +232,7 @@ def getPageNumberXy(pnp, pageNumberingInfo, pdf, frameWidth, frameHeight, produc
     return cx,cy
 
 
-def addPageNumber(pageNumberingInfo, pdf, pageNumber, productStyle, oddpage,
-                  context: RenderContext):
+def addPageNumber(pageNumberingInfo, pdf, pageNumber, productStyle, oddpage, context: RenderContext, pageSize):
     """Render one configured page number on the current PDF page."""
     if pageNumberingInfo is None or pageNumberingInfo.position == 0:
         return
@@ -254,7 +253,7 @@ def addPageNumber(pageNumberingInfo, pdf, pageNumber, productStyle, oddpage,
     else:
         position = PageNumberPosition.ORIGINAL
 
-    transx, transy = getPageNumberXy(position, pageNumberingInfo, pdf, frameWidth, frameHeight,
+    transx, transy = getPageNumberXy(position, pageNumberingInfo, pageSize, frameWidth, frameHeight,
         productStyle, oddpage)
     pdf.translate(transx, transy)
     frame = ColorFrame(0, 0, frameWidth, frameHeight,
