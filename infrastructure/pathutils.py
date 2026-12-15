@@ -9,6 +9,15 @@ import sys
 from os import getenv
 from pathlib import Path
 
+
+def _windowsLocalAppData() -> Path:
+    """Use the conventional profile location when the environment omits it."""
+    configured = getenv("LOCALAPPDATA")
+    if configured:
+        return Path(configured).expanduser()
+    return Path.home() / "AppData" / "Local"
+
+
 def appdata_dir():
     r"""
     Get OS specific appdata directory path for cewe2pdf.
@@ -18,34 +27,20 @@ def appdata_dir():
         Win 10:   C:\Users\<username>\AppData\Local\cewe2pdf
     :return: full path to the user-specific data dir
     """
-    # get os specific path
     if sys.platform.startswith("win"):
-        os_path = getenv("LOCALAPPDATA")
-    elif sys.platform.startswith("darwin"):
-        os_path = "~/Library/Application Support"
-    else:
-        # linux
-        os_path = getenv("XDG_DATA_HOME", "~/.local/share")
-
-    # join with cewe2pdf dir
-    path = Path(os_path) / "cewe2pdf"
-    return path.expanduser()
+        return _windowsLocalAppData() / "cewe2pdf"
+    if sys.platform.startswith("darwin"):
+        return Path.home() / "Library" / "Application Support" / "cewe2pdf"
+    return Path(getenv("XDG_DATA_HOME", "~/.local/share")).expanduser() / "cewe2pdf"
 
 
 def localfont_dir():
-    # Get OS specific directory for locally installed fonts.
+    """Return the per-user font directory for this platform."""
     if sys.platform.startswith("win"):
-        # Microsoft Windows
-        os_path = getenv("LOCALAPPDATA") + "/Microsoft/Windows/Fonts/"
-    elif sys.platform.startswith("darwin"):
-        # Mac and several others
-        os_path = "~/Library/Fonts"
-    else:
-        # Assume Linux
-        os_path = getenv("XDG_DATA_HOME", "~/.local/share") + "/fonts"
-
-    # join with cewe2pdf dir
-    return Path(os_path).expanduser()
+        return _windowsLocalAppData() / "Microsoft" / "Windows" / "Fonts"
+    if sys.platform.startswith("darwin"):
+        return Path.home() / "Library" / "Fonts"
+    return Path(getenv("XDG_DATA_HOME", "~/.local/share")).expanduser() / "fonts"
 
 
 def systemfont_dirs():

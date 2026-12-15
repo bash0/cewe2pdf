@@ -11,12 +11,27 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from testutils import configureTestImportPaths
 configureTestImportPaths(__file__)
 
+from infrastructure.pathutils import appdata_dir, localfont_dir
 from infrastructure.windowsIntegration import (_executableFolderFromCommand,
                                                 findInstalledCeweFolder,
                                                 isCeweInstallationFolder,
                                                 isExplorerLaunch)
 from conversion.albumConversionSession import AlbumConversionSession
 from infrastructure.extraLoggers import configlogger, mustsee
+
+
+def test_windows_user_directories_with_and_without_localappdata(tmp_path, monkeypatch):
+    profile = tmp_path / 'profile'
+    configured = tmp_path / 'redirected'
+    with patch('infrastructure.pathutils.sys.platform', 'win32'), patch.object(Path, 'home', return_value=profile):
+        for value in (None, '', str(configured)):
+            if value is None:
+                monkeypatch.delenv('LOCALAPPDATA', raising=False)
+            else:
+                monkeypatch.setenv('LOCALAPPDATA', value)
+            base = configured if value else profile / 'AppData' / 'Local'
+            assert appdata_dir() == base / 'cewe2pdf'
+            assert localfont_dir() == base / 'Microsoft' / 'Windows' / 'Fonts'
 
 
 def _makeCeweFolder(folder: Path) -> Path:

@@ -8,6 +8,8 @@ import os, os.path
 import sys
 from configparser import ConfigParser
 from io import BytesIO
+from unittest.mock import Mock
+from PIL import Image
 from pathlib import Path
 
 from numpy import test
@@ -50,6 +52,22 @@ class IndexEntryRecorder:
     @staticmethod
     def AppendIndexText(existingText, newText):
         return newText if existingText is None else f'{existingText} {newText}'
+
+
+def test_unreadable_images_are_preserved_during_index_replacement(caplog):
+    # Even an exact width match is insufficient if the PNG cannot be decoded.
+    page = Mock()
+    page.get_images.return_value = [(xref, 0, 10) for xref in range(1, 5)]
+    document = Mock()
+    with BytesIO() as buffer:
+        with Image.new('RGB', (10, 10), 'white') as image:
+            image.save(buffer, 'PNG')
+        document.extract_image.side_effect = [
+            None, {'ext': 'png', 'image': b''}, {'ext': 'png', 'image': b'invalid'},
+            {'ext': 'png', 'image': buffer.getvalue()}]
+    assert AlbumIndex._removePreviouslyMergedIndexImage(document, page, 10)
+    page.delete_image.assert_called_once_with(4)
+    assert caplog.text.count('Leaving it in place') == 3
 
 
 def test_scaled_span_uses_authored_size_for_index_matching():

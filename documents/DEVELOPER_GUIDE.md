@@ -180,6 +180,11 @@ read-only and avoid logging captions, filenames or adjustment values.
 Run `python -m pytest tests/testMcfAudit -q` to check fixture coverage,
 warning aggregation and rendering with unfamiliar content.
 
+On Windows, the application data and per-user font directories use
+`LOCALAPPDATA`. If it is missing or empty, both paths use `AppData/Local`
+under the user's home directory. An explicit application data directory
+still takes precedence for converted fonts.
+
 MCFX extraction is shared by conversion and the standalone
 [mcfxextract utility](../utilities/mcfxextract/README.md).
 `infrastructure.mcfx_archive.extract_mcfx` opens SQLite read-only, validates member

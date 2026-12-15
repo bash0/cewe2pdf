@@ -51,10 +51,11 @@ def _archive_members(connection):
 
 
 def _document_data(connection, members):
-    documents = [filename for filename, relative, _modified in members if relative.suffix.casefold() == '.mcf']
+    documents = [(filename, relative) for filename, relative, _modified in members
+        if relative.suffix.casefold() == '.mcf']
     if len(documents) != 1:
         raise ValueError('MCFX must contain exactly one .mcf document')
-    filename = documents[0]
+    filename, document_path = documents[0]
     data = connection.execute('SELECT Data FROM Files WHERE Filename = ?', (filename,)).fetchone()[0]
     # Native document BLOBs may reserve 4 MiB and append 0xFB/other bytes.
     # Keep the XML byte-for-byte through its end tag, not the trailing storage.
@@ -62,7 +63,7 @@ def _document_data(connection, members):
     end = data.find(end_tag)
     if end == -1:
         raise ValueError('The MCFX document has no closing </fotobook> tag')
-    return filename, data[:end + len(end_tag)]
+    return document_path, data[:end + len(end_tag)]
 
 
 def _member_timestamp(modified, fallback):
@@ -79,21 +80,19 @@ def _write_members(connection, members, document, destination, fallback, reuse_e
     files_written = 0
     bytes_written = 0
     warned_timestamp = False
-    document_name, document_data = document
-    mcf_path = None
+    # The validated document path is also the result when a cached file is reused.
+    document_path, document_data = document
     for filename, relative, modified in members:
         target = destination / relative
         if target.is_symlink() or not target.resolve().is_relative_to(destination):
             raise ValueError(f'MCFX member resolves outside its extraction directory: {filename!r}')
-        if filename == document_name:
-            mcf_path = target
         timestamp, invalid = _member_timestamp(modified, fallback)
         if invalid and not warned_timestamp:
             logging.warning('Ignoring non-numeric Files.LastModified values; using the MCFX file timestamp')
             warned_timestamp = True
         if reuse_existing and target.is_file() and timestamp < target.stat().st_mtime:
             continue
-        data = (document_data if filename == document_name else
+        data = (document_data if relative == document_path else
             connection.execute('SELECT Data FROM Files WHERE Filename = ?', (filename,)).fetchone()[0])
         target.parent.mkdir(parents=True, exist_ok=True)
         # Only the converter's explicit cache mode may replace extracted files.
@@ -101,7 +100,7 @@ def _write_members(connection, members, document, destination, fallback, reuse_e
             stream.write(data)
         files_written += 1
         bytes_written += len(data)
-    return ExtractionResult(mcf_path, files_written, bytes_written)
+    return ExtractionResult(destination / document_path, files_written, bytes_written)
 
 
 def extract_mcfx(source: Path, destination: Path, *, reuse_existing=False):

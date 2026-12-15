@@ -112,7 +112,7 @@ class PhotoPreparationBatch:
     def __init__(self, requests, workers):
         self.requests = iter(requests)
         self.workers = workers
-        self.executor = None
+        self.executor: ThreadPoolExecutor | None = None
         self.pending = {}
 
     def __enter__(self):
@@ -126,6 +126,9 @@ class PhotoPreparationBatch:
         return self
 
     def _fill(self):
+        # Serial batches leave the requests untouched for the drawing path.
+        if self.executor is None:
+            return
         while len(self.pending) < self.workers:
             item = next(self.requests, None)
             if item is None:

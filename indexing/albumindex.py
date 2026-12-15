@@ -301,11 +301,23 @@ class AlbumIndex(): # pylint: disable=too-many-instance-attributes
         for imageInfo in page.get_images(full=True):
             xref = imageInfo[0]
             extractedImage = albumDoc.extract_image(xref)
+            if not extractedImage:
+                logging.warning(f'Cannot inspect PDF image {xref} for an old index. Leaving it in place.')
+                continue
             if extractedImage['ext'].lower() != 'png':
                 continue
+            # OpenCV can return None for corrupt PNGs or raise on an empty buffer.
+            # Do not delete an unidentified image even when its width matches.
             imageArray = np.frombuffer(extractedImage['image'], dtype=np.uint8)
-            image = cv2.imdecode(imageArray, cv2.IMREAD_COLOR)
-            whiteRatio = np.sum((image == [255, 255, 255]).all(axis=2)) / image.shape[0] / image.shape[1]
+            try:
+                image = cv2.imdecode(imageArray, cv2.IMREAD_COLOR)
+            # Pylint cannot see the native cv2.error class inherits Exception.
+            except cv2.error:  # pylint: disable=catching-non-exception
+                image = None
+            if image is None:
+                logging.warning(f'Cannot decode PDF image {xref} for an old index. Leaving it in place.')
+                continue
+            whiteRatio = np.mean(np.all(image == 255, axis=2))
             # CEWE loses the alpha channel when an index image is reimported,
             # leaving its once-transparent region white. Matching width covers
             # the less common case where it has subsequently been cropped.
