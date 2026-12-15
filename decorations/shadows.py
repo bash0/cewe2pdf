@@ -145,14 +145,14 @@ def processDecorationShadow(decoration, areaHeight, areaWidth, pdf,
         if shadow.get('shadowEnabled') is not None and shadow.get('shadowEnabled') != '1':
             continue
 
-        shadowWidth = 1
+        shadowWidth: float = 1
         shadowWidth_mcfunit = shadowWidth / mcf2rl
         widthText = shadow.get('shadowWidthInMM')
         if widthText is not None:
             shadowWidth_mcfunit = floor(float(widthText) * 10)
             shadowWidth = mcf2rl * shadowWidth_mcfunit
 
-        shadowDistance = 10
+        shadowDistance: float = 10
         shadowDistance_mcfunit = shadowDistance / mcf2rl
         distanceText = shadow.get('shadowDistance')
         if distanceText is not None:
@@ -164,7 +164,7 @@ def processDecorationShadow(decoration, areaHeight, areaWidth, pdf,
         if intensityText is not None:
             intensity = int(intensityText)
 
-        shadowBlur_mcfunit = 0
+        shadowBlur_mcfunit: float = 0
         blurText = shadow.get('shadowBlurNew')
         if blurText is not None:
             shadowBlur_mcfunit = float(blurText)

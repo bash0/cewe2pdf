@@ -85,7 +85,7 @@ def findFilesInDir(dirpath: str, glob_pat: str, ignore_case: bool = True, walk_s
             for d in ds:
                 dirnames.append(os.path.join(p,d))
 
-    filelist = []
+    filelist: list[str] = []
     for directory in dirnames:
         try:
             filenames = os.listdir(directory)

@@ -185,11 +185,11 @@ def collectArgsAndConvert():
         if os.name != 'nt':
             parser.error('--uninstall is available only on Windows.')
         try:
-            installedPath = uninstallWindowsIntegration()
+            retainedPath = uninstallWindowsIntegration()
         except OSError as exception:
             showMessage(f'Could not remove the cewe2pdf Explorer menu:\n{exception}', error=True)
             return False
-        retainedText = f'\nThe executable remains at:\n{installedPath}' if installedPath else ''
+        retainedText = f'\nThe executable remains at:\n{retainedPath}' if retainedPath else ''
         showMessage(f'The cewe2pdf Explorer menu was removed.{retainedText}')
         return True
 

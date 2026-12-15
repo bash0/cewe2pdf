@@ -17,7 +17,7 @@ def processDecorationBorders(decoration, areaHeight, areaWidth, pdf,
         if border.get('enabled') is not None and border.get('enabled') != '1':
             return
 
-        borderWidth = 1
+        borderWidth: float = 1
         widthText = border.get('width')
         if widthText is not None:
             borderWidth = mcf2rl * floor(float(widthText))
@@ -31,8 +31,8 @@ def processDecorationBorders(decoration, areaHeight, areaWidth, pdf,
                 return
             borderColor = reportlab.lib.colors.HexColor(colorText)
 
-        adjustment = 0
-        gap = 0
+        adjustment: float = 0
+        gap: float = 0
         gapText = border.get('gap')
         if gapText is not None:
             gap = mcf2rl * floor(float(gapText))

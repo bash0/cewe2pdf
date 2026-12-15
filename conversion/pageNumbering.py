@@ -72,7 +72,7 @@ class PageNumberingInfo:
         self.fontsize = int(pageNumberElement.get('fontsize','12'))
         self.fontbold = int(pageNumberElement.get('fontbold','0'))
         self.fontitalics = int(pageNumberElement.get('fontitalics','0'))
-        self.textstring = pageNumberElement.get('textstring','%')
+        self.textstring: str = pageNumberElement.get('textstring','%')
         self.textcolor = ReorderColorBytesMcf2Rl(pageNumberElement.get('textcolor','#ff000000'))
         self.bgcolor = ReorderColorBytesMcf2Rl(pageNumberElement.get('bgcolor','#00000000'))
         self.paragraphStyle = ParagraphStyle(None, None,

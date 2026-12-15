@@ -4,6 +4,7 @@ import logging
 from collections import deque
 
 from reportlab.pdfbase.pdfmetrics import getAscentDescent, stringWidth
+from reportlab.platypus.paraparser import ParaFrag
 from reportlab.platypus.paragraph import (
     FragLine, ParaLines, _getFragWords, _HSFrag, sameFrag)
 
@@ -41,8 +42,8 @@ def _textAdvance(fragment, spacing):
 
 def _splitSpacedWord(fragments, width, spacing):
     """Split an overlong word without losing its inline font/style changes."""
-    head = []
-    tail = []
+    head: list[ParaFrag] = []
+    tail: list[ParaFrag] = []
     advance = 0.0
     full = False
     for fragment in fragments:
@@ -61,12 +62,12 @@ def _splitSpacedWord(fragments, width, spacing):
 
 
 def _getSpacedWords(fragments, embeddedHyphenation):
-    words = deque()
+    words: deque[tuple[list[ParaFrag], bool]] = deque()
     # _getFragWords and _HSFrag are ReportLab's word/style representation:
     # _HSFrag marks a word followed by a collapsible space, not a visible glyph.
     for word in _getFragWords(fragments):
         fragments = [fragment.clone(text=text) for fragment, text in word[1:]]
-        portions = [[]]
+        portions: list[list[ParaFrag]] = [[]]
         for fragment in fragments:
             # Preserve the configured opportunity to break after existing
             # hyphens, including hyphenated words spanning inline styles.
@@ -95,8 +96,8 @@ def breakSpacedLines(paragraph, widths, spacing):
         widths = [widths]
     words = _getSpacedWords(paragraph.frags, paragraph.style.embeddedHyphenation)
 
-    lines = []
-    line = []
+    lines: list[FragLine] = []
+    line: list[ParaFrag] = []
     advance = 0.0
     pendingSpace = None
 

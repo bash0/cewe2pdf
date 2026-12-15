@@ -120,7 +120,7 @@ def loadMissingCharacterRules(configuration, state):
 
 
     def parseRules(optionName, isFontOverride=False):
-        rules = {}
+        rules: dict[tuple[str, str], str | tuple[str, str]] = {}
         invalidKeys = set()
 
         rawRules = section.get(optionName, fallback='', raw=True)

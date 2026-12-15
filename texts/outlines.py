@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 import logging
 
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import Paragraph
 from reportlab.lib.geomutils import normalizeTRBL
 
@@ -67,6 +68,8 @@ def getTextOutline(text_tag, mcf_to_reportlab):
 
 class TextEffectsParagraph(Paragraph):
     """A ReportLab paragraph which applies CEWE text effects when requested."""
+
+    style: ParagraphStyle
 
     def drawPara(self, debug=0):
         originalStyle = self.style

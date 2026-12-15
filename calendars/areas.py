@@ -196,7 +196,7 @@ def _wrapCalendarCaption(text, maximumWidth, fontName, fontSize, cell):
     """Wrap a holiday caption at word boundaries to fit its calendar cell."""
     lines = []
     words = text.split()
-    currentLine = []
+    currentLine: list[str] = []
     resolvedFont = _calendarFontName(fontName, cell)
     for word in words:
         candidate = ' '.join(currentLine + [word])
@@ -391,7 +391,7 @@ def _drawWeekRows(pdf, monthDate, bounds, fontName, percentage,
             _drawCellText(pdf, str(dayNumber), dayX, dayY, fontName, fontSize,
                           dayCell, dayStyle.text_colour)
 
-        captionLines = []
+        captionLines: list[tuple[str, CalendarCellLayout]] = []
         for caption in captions:
             captionCell = _captionCellForEvent(caption, holidayCell, dayCell,
                                                 emphasiseHolidays)
