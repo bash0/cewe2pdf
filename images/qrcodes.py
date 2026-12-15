@@ -7,6 +7,8 @@ from reportlab.graphics import renderPDF
 from reportlab.graphics.barcode.qr import QrCodeWidget
 from reportlab.graphics.shapes import Drawing
 
+from conversion.mcfNumbers import mcfFloat
+
 
 def _videoName(filename):
     """Use portable basenames, independent of the machine that made the album."""
@@ -82,7 +84,7 @@ def drawVideoQrCode(area, pdf, centre, size, pageNumber, context):
     pdf.saveState()
     try:
         pdf.translate(*centre)
-        pdf.rotate(-float(area.find('position').get('rotation', '0')))
+        pdf.rotate(-mcfFloat(area.find('position'), 'rotation', '0'))
         # White behind the complete code preserves the quiet zone on photos
         # and coloured page backgrounds. Keep it square in non-square areas.
         pdf.setFillColorRGB(1, 1, 1)

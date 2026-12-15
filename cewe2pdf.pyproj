@@ -501,6 +501,7 @@
     <Compile Include="infrastructure\mcfx_archive.py" />
     <Compile Include="utilities\mcfxextract\__init__.py" />
     <Compile Include="utilities\mcfxextract\mcfxextract.py" />
+    <Compile Include="conversion\mcfNumbers.py" />
     <Compile Include="conversion\pageElements.py" />
     <Compile Include="conversion\pageLabels.py" />
     <Compile Include="conversion\pageSelection.py" />

@@ -157,7 +157,7 @@ def test_video_qr_placement_and_missing_warning(caplog):
     assert 'safecontainer:/' not in caplog.text
 
     # A rotated placement exercises both the visible vector code and its link.
-    area.append(etree.Element('position', rotation='30'))
+    area.append(etree.Element('position', rotation='30,0'))
     output = BytesIO()
     canvas = Canvas(output, pagesize=(200, 200))
     drawVideoQrCode(area, canvas, (100, 100), (150, 150), 3,

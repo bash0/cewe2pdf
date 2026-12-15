@@ -2,6 +2,7 @@
 
 from configparser import ConfigParser
 from io import BytesIO
+from math import ceil
 from pathlib import Path
 import sys
 from threading import Barrier, get_ident
@@ -88,6 +89,59 @@ def test_parallel_photos_preserve_mixed_page_pixels(tmp_path, monkeypatch):
     assert all(thread != get_ident() for thread in threads)
     # In particular, no job retains a JPEG file handle after returning.
     (tmp_path / 'photo.jpg').unlink()
+
+
+@pytest.mark.parametrize('mode, value', [('LA', (90, 128)), ('I;16', 32768)])
+def test_grayscale_photo_modes_and_decimal_commas(tmp_path, mode, value):
+    root, page = _photo_page(tmp_path)
+    for area in page.findall('area')[1:]:
+        page.remove(area)
+    area = page.find('area')
+    area.remove(area.find('decoration'))
+    with Image.new(mode, (600, 400), value) as image:
+        image.save(tmp_path / 'gray.png')
+    page.find('area/image').set('filename', 'gray.png')
+    page.find('area/position').set('rotation', '12.5')
+    expected = _render(root, page, tmp_path, 1)
+    page.find('area/position').set('rotation', '12,5')
+    page.find('area/image/cutout').set('scale', '0,8')
+    for threads in (1, 2):
+        assert _render(root, page, tmp_path, threads) == expected
+    # PyMuPDF returns premultiplied RGBA. Check the unshadowed interior.
+    stride = ceil(100 * 144 / 25.4)
+    centre = (198 * stride + 145) * 4
+    red, green, blue, alpha = expected[centre:centre + 4]
+    assert red == green == blue
+    assert alpha == (128 if mode == 'LA' else 255)
+    assert abs(red - (45 if mode == 'LA' else 128)) <= 1
+
+
+def test_photo_draw_failure_restores_transform(tmp_path, monkeypatch):
+    root, page = _photo_page(tmp_path)
+    page.find('area/position').set('rotation', '30')
+    canvases = []
+
+    def fail(canvas, *_args, **_kwargs):
+        canvases.append(canvas)
+        raise RuntimeError('drawing failed')
+
+    monkeypatch.setattr(Canvas, 'drawImage', fail)
+    with pytest.raises(RuntimeError, match='drawing failed'):
+        _render(root, page, tmp_path, 2)
+    assert canvases[0].absolutePosition(10, 20) == pytest.approx((10, 20))
+
+
+@pytest.mark.parametrize('threads', [1, 2])
+def test_missing_geometry(tmp_path, threads):
+    root, page = _photo_page(tmp_path)
+    image = page.find('area/image')
+    image.remove(image.find('cutout'))
+    with pytest.raises(ValueError, match='photo.jpg.*no cutout'):
+        _render(root, page, tmp_path, threads)
+    area = page.find('area')
+    area.remove(area.find('position'))
+    with pytest.raises(ValueError, match='Area 1 .*no position'):
+        _render(root, page, tmp_path, threads)
 
 
 def test_failed_preparation_joins_and_closes_pending_results(monkeypatch):

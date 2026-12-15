@@ -141,6 +141,21 @@ Leaving the batch cancels queued work, joins running jobs and closes unused
 results before session cleanup. Masks, SVGs, backgrounds and GPS-enabled photos
 retain the serial path. See [measurements and limits](RENDERING_OPTIMISATION.md).
 
+Page and area geometry accepts decimal commas and points. Missing positions
+and missing or invalid photo cutouts are reported as page failures. Empty
+frames need no cutout. Both photo paths preserve grayscale alpha and map
+unsigned 16-bit grayscale to 8-bit before applying masks or opacity.
+
+Each photo, including its shadow, frame and borders, uses a saved ReportLab
+graphics state that is restored even if drawing fails. This prevents transforms
+from accumulating across photos. It can change edge rounding slightly because
+ReportLab no longer combines adjacent transforms across photo boundaries.
+
+If rendering fails, the converter discards the current unfinished PDF canvas,
+including any earlier content on the same spread, before continuing. This
+keeps partial drawings and transforms out of subsequent pages. The incomplete
+conversion still reports the failed page to the caller.
+
 MCFX extraction is shared by conversion and the standalone
 [mcfxextract utility](../utilities/mcfxextract/README.md).
 `infrastructure.mcfx_archive.extract_mcfx` opens SQLite read-only, validates member

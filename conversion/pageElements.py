@@ -7,7 +7,7 @@
 # pylint: disable=too-many-arguments,too-many-locals
 
 import logging
-from math import floor, isfinite
+from math import floor
 
 from indexing.albumindex import AlbumIndex
 from calendars.areas import processCalendarArea
@@ -19,6 +19,7 @@ from conversion.ceweInfo import ProductInfo
 from conversion.cewePageResolver import getPageElementForPageNumber
 from conversion.conversionState import ConversionState
 from conversion.pageTypes import PageProcessingType
+from conversion.mcfNumbers import mcfFloat
 from conversion.renderContext import RenderContext
 from clipart.areas import processAreaClipartTag
 from infrastructure.extraLoggers import page_rendering
@@ -37,11 +38,9 @@ def _warnIfAreaOrderDiffers(page, pageNumber):
         if position is None or position.get('zposition') is None:
             continue
         try:
-            zposition = float(position.get('zposition').replace(',', '.'))
+            zposition = mcfFloat(position, 'zposition')
         except ValueError:
             # This optional diagnostic must not reject previously renderable MCFs.
-            continue
-        if not isfinite(zposition):
             continue
         # Equal values are common. Saved area order agrees with nondecreasing
         # zposition in the fixtures, but that is an observed CEWE convention.
@@ -56,15 +55,18 @@ def _warnIfAreaOrderDiffers(page, pageNumber):
 
 def _visibleAreas(page, oddpage, productstyle, pagetype, pageW):
     """Share the existing side-of-spread filter with photo look-ahead."""
-    for area in page.findall('area'):
-        left = float(area.find('position').get('left').replace(',', '.'))
+    for number, area in enumerate(page.findall('area'), start=1):
+        position = area.find('position')
+        if position is None:
+            raise ValueError(f'Area {number} ({area.get("areatype", "unknown")}) has no position')
+        left = mcfFloat(position, 'left')
         if (oddpage and ProductInfo.isAlbumSingleSide(productstyle)
                 and (pagetype != PageProcessingType.FrontInsideCoverBackground
                     or len(area.findall('imagebackground')) == 0)):
             left -= pageW
         if (ProductInfo.isAlbumSingleSide(productstyle)
                 and pagetype in [PageProcessingType.RegularPage, PageProcessingType.Cover]):
-            width = float(area.find('position').get('width').replace(',', '.'))
+            width = mcfFloat(position, 'width')
             if (oddpage and (left + width) < 0) or (not oddpage and left > pageW):
                 continue
         yield area, left
@@ -110,10 +112,10 @@ def processElements(additional_fonts, fotobook, imagedir,
     with preparePagePhotos((area for area, _ in visibleAreas), imagedir, mcfBaseFolder, context, state) as photos:
         for area, areaLeft in visibleAreas:
             areaPos = area.find('position')
-            areaTop = float(areaPos.get('top').replace(',', '.'))
-            areaWidth = float(areaPos.get('width').replace(',', '.'))
-            areaHeight = float(areaPos.get('height').replace(',', '.'))
-            areaRot = float(areaPos.get('rotation'))
+            areaTop = mcfFloat(areaPos, 'top')
+            areaWidth = mcfFloat(areaPos, 'width')
+            areaHeight = mcfFloat(areaPos, 'height')
+            areaRot = mcfFloat(areaPos, 'rotation')
 
             # Translate to the area's centre so ReportLab rotation has the same
             # origin as the Album Editor.

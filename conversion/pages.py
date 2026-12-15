@@ -14,6 +14,7 @@ from conversion.cewePageResolver import ResolvedPage, resolvePages
 from conversion.pageLabels import labelForRenderedPage
 from conversion.pageNumbering import addPageNumber
 from conversion.pageTypes import PageProcessingType
+from conversion.mcfNumbers import mcfFloat
 from conversion.renderContext import RenderContext
 from infrastructure.extraLoggers import mustsee
 
@@ -27,8 +28,8 @@ def parseInputPage(fotobook, mcfBaseFolder, backgroundLocations, imageDirectory,
 
     bundleSize = page.find("./bundlesize")
     if bundleSize is not None:
-        pageWidth = float(bundleSize.get('width'))
-        pageHeight = float(bundleSize.get('height'))
+        pageWidth = mcfFloat(bundleSize, 'width')
+        pageHeight = mcfFloat(bundleSize, 'height')
         if ProductInfo.isAlbumSingleSide(productStyle):
             pageWidth = pageWidth / 2
     else:
@@ -95,6 +96,12 @@ def processPages(fotobook, mcfBaseFolder, imageDirectory, productStyle, pdf, pag
                 outputPageLabels.append(label)
 
         except Exception as pageException:
+            # Discard the unfinished canvas, including any shared spread content.
+            # ReportLab's showPage would publish the broken page. Use the reset
+            # steps from Canvas._startPage without advancing the PDF page number.
+            pdf._restartAccumulators()  # pylint: disable=protected-access
+            pdf.init_graphics_state()
+            pdf.state_stack = []
             mcfPageNumber = (resolvedPage.element.get('pagenr')
                 if resolvedPage.element is not None else None)
             state.failed_pages.append(PageFailure(
