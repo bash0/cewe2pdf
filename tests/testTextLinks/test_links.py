@@ -1,5 +1,6 @@
 """Verify automatic web links in normal CEWE text paragraphs."""
 
+import logging
 from pathlib import Path
 import sys
 
@@ -18,7 +19,7 @@ from testutils import configureTestImportPaths
 
 configureTestImportPaths(__file__)
 
-from texts.links import _urlsInText, addWebLinksToPdf, getAlbumTextUrls
+from texts.links import _urlsInText, addWebLinksToPdf, getTextUrls
 from texts.markup import AddAlbumText
 from texts.outlines import TextEffectsParagraph
 
@@ -110,10 +111,20 @@ def test_urlInParenthesesExcludesTheClosingParenthesis():
 
 
 def test_urlAtParagraphEndDoesNotAbsorbNextParagraphStart():
-    album = etree.fromstring(
-        '<album><text><![CDATA[<html><body>'
-        '<p>Visit https://example.com/</p>'
-        '<p>A second paragraph</p>'
-        '</body></html>]]></text></album>')
+    body = etree.fromstring(
+        '<body><p>Visit https://<!--ignored--><span>example.com/</span></p>'
+        '<p>A second paragraph</p></body>')
 
-    assert getAlbumTextUrls(album) == {'https://example.com/'}
+    assert getTextUrls(body) == {'https://example.com/'}
+
+
+def test_missingAddressesReportedEvenWhenAnotherLinkMatches(tmp_path, caplog):
+    outputFile = tmp_path / 'partial-match.pdf'
+    visible = 'https://example.com/article'
+    missing = {'https://example.com/art', 'https://example.org/missing'}
+    _renderParagraph(outputFile, 300, visible)
+    with caplog.at_level(logging.INFO):
+        assert addWebLinksToPdf(outputFile, missing | {visible}) == 1
+    assert 'PDF web links added: 1' in caplog.messages
+    assert {record.message for record in caplog.records if record.levelno == logging.WARNING} == {
+        f'Could not locate visible PDF text for web address {url}' for url in missing}

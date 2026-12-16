@@ -32,6 +32,7 @@ from .backgrounds import getHtmlBackground, getTextBackground, setParagraphHighl
 from .outlines import TextEffectsParagraph, getTextOutline
 from .tabs import getTabbedTextLine
 from .lists import processTextLists
+from .links import getTextUrls
 from .spacing import getLetterSpacing
 from .shadows import hasEnabledTextShadow, drawTextShadow
 
@@ -188,7 +189,9 @@ def processAreaTextTag(textTag, additional_fonts, area, areaWidth, areaHeight, a
         # Re-throw the error for now
         raise
 
-    body = htmlxml.find('.//body')
+    # Page selection and the side-of-spread filter have already run. Scanning
+    # the whole album would include addresses on pages omitted from this PDF.
+    state.text_urls.update(getTextUrls(body))
     bstyle = dict([kv.split(':') for kv in body.get('style').lstrip(' ').rstrip(';').split('; ')])
     try:
         bodyfs = floor(float(bstyle['font-size'].strip("pt")))

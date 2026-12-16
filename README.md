@@ -644,6 +644,9 @@ index rows pointing to actual output pages.
 
 Literal `http://` and `https://` addresses in ordinary text become clickable links,
 retaining their editor colour and typography, including wrapped addresses.
+cewe2pdf matches addresses from the selected text areas against the finished
+PDF without contacting websites. It logs the number of links added at INFO
+level and warns once per distinct address it could not locate.
 Optional photograph-location links and document title/author values are configured
 in [PDF_GEO_LINKS and PDF_METADATA](#cewe2pdfini).
 

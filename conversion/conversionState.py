@@ -52,3 +52,4 @@ class ConversionState:
     # index PNGs, so they do not become an extra layer beneath a new index.
     output_file_name: str | None = None
     message_counters: Any | None = None
+    text_urls: set[str] = field(default_factory=set)

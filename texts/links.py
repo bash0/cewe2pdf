@@ -3,7 +3,6 @@
 import logging
 import re
 
-from lxml import html
 import pymupdf
 
 
@@ -11,26 +10,11 @@ _URL = re.compile(r'https?://[^\s<]+', re.IGNORECASE)
 _TRAILING_PUNCTUATION = '.,;:!'
 
 
-def getAlbumTextUrls(fotobook):
-    """Return literal HTTP(S) addresses from CEWE text-area HTML.
-
-    Parsing embedded HTML avoids treating its document type declaration as
-    album text. The addresses are later located in the finished PDF, after
-    the normal CEWE text layout has completed.
-    """
+def getTextUrls(body):
+    """Collect literal addresses across inline styles but never across paragraphs."""
     urls = set()
-    for textElement in fotobook.findall('.//text'):
-        if textElement.text is None:
-            continue
-        try:
-            document = html.fromstring(textElement.text)
-        except (TypeError, ValueError):
-            continue
-        body = document.find('body')
-        if body is not None:
-            paragraphs = body.xpath('.//p') or [body]
-            for paragraph in paragraphs:
-                urls.update(_urlsInText(_textWithBreaks(paragraph)))
+    for paragraph in body.findall('.//p') or [body]:
+        urls.update(_urlsInText(_textWithBreaks(paragraph)))
     return urls
 
 
@@ -38,6 +22,9 @@ def _textWithBreaks(element):
     """Join inline text while retaining explicit HTML line breaks."""
     textParts = [element.text or '']
     for child in element:
+        if not isinstance(child.tag, str):  # XML comments have no visible content.
+            textParts.append(child.tail or '')
+            continue
         if child.tag.lower() == 'br':
             textParts.append('\n')
         else:
@@ -52,6 +39,7 @@ def addWebLinksToPdf(pdfFileName, urls):
         return 0
 
     renderedPdf = pymupdf.open(pdfFileName)
+    missing = set(urls)
     linkCount = 0
     try:
         for page in renderedPdf.pages():
@@ -69,16 +57,17 @@ def addWebLinksToPdf(pdfFileName, urls):
                         'from': _enclosingRectangle(rects),
                         'uri': url,
                     })
+                    missing.discard(url)
                     linkCount += 1
         if linkCount:
             renderedPdf.save(pdfFileName, incremental=True, encryption=0)
     finally:
         renderedPdf.close()
 
-    if linkCount == 0:
-        logging.warning('Could not locate any visible text for %d web link(s).', len(urls))
-    else:
-        logging.debug('Added %d PDF web-link annotation(s).', linkCount)
+    for url in sorted(missing):
+        logging.warning(f'Could not locate visible PDF text for web address {url}')
+    if linkCount:
+        logging.info(f'PDF web links added: {linkCount}')
     return linkCount
 
 
@@ -117,7 +106,7 @@ def _findUrlRectangles(words, url):
         if schemeStart < 0:
             continue
         firstFragment = wordText[schemeStart:]
-        if firstFragment.startswith(url):
+        if _stripTrailingPunctuation(firstFragment) == url:
             yield [pymupdf.Rect(*word[:4])]
             continue
         if not url.startswith(firstFragment):
