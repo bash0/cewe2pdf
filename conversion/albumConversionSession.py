@@ -24,7 +24,7 @@ from conversion.renderContext import RenderContext
 from infrastructure.extraLoggers import (
     ConversionMessageCounters, configlogger, mustsee, page_rendering)
 from infrastructure.versionInfo import logVersionInformation
-from texts.links import addWebLinksToPdf, getAlbumTextUrls
+from texts.links import addWebLinksToPdf
 
 
 class AlbumConversionSession:
@@ -245,6 +245,5 @@ class AlbumConversionSession:
             renderedPdf.close()
 
     def _addWebLinks(self):
-        """Make literal MCF web addresses interactive after text layout."""
-        if self.setup is not None:
-            addWebLinksToPdf(self.output_file_name, getAlbumTextUrls(self.setup.fotobook))
+        """Make literal addresses from the selected areas interactive after layout."""
+        addWebLinksToPdf(self.output_file_name, self.state.text_urls)

@@ -55,6 +55,17 @@ def tryToBuildBook(inputFile, outputFile, latestResultFile, expectedPages):
         print('No approved result PDF to compare with')
 
 
+def test_omittedSpreadMateHasNoWebLinkWarnings(tmp_path, caplog):
+    # All four URLs are on page 2. Page 3 shares the same native MCF record.
+    album = Path(__file__).with_name('testTextLinks.mcf')
+    output = tmp_path / 'page3.pdf'
+    assert convertMcf(str(album), False, pageNumbers=[3], outputFileName=str(output))
+    with pymupdf.open(output) as pdf:
+        assert len(pdf) == 1
+        assert not pdf[0].get_links()
+    assert not any('Could not locate' in message and 'web' in message for message in caplog.messages)
+
+
 def test_textLinks(main=False):
     albumFolderBasename = 'testTextLinks'
     albumBasename = 'testTextLinks'
