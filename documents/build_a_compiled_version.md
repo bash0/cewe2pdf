@@ -20,7 +20,11 @@ python -m PyInstaller cewe2pdf.spec --noconfirm --clean
 .\dist\cewe2pdf.exe --version
 ```
 
-The output is `dist/cewe2pdf.exe`. The checked-in specification includes dynamic imports
+For a Windows ZIP, include `dist/cewe2pdf.exe` and the accompanying
+[Getting started guide](Getting-started-Windows.html). The build copies the
+guide to `dist/Getting-started-Windows.html` so it can be opened before installation.
+
+The checked-in specification includes dynamic imports
 needed by indexing and ReportLab's barcode registry (including QR codes),
 captures build identification, and bundles Cairo with its required
 non-system DLLs. Do not replace it with a bare `--onefile cewe2pdf.py` invocation.
