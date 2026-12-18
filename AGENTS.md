@@ -15,7 +15,8 @@ Read this file before editing. Use the [README documentation map](README.md#docu
 - Use [`mcfFloat`](conversion/mcfNumbers.py) to read decimal attributes in CEWE XML so both decimal commas and points work. Pass defaults as strings.
 - Prefer explicit conditions and product dispatch; avoid chained comparisons where separate conditions are clearer.
 - Use one indent level for continuation lines rather than aligning beneath an earlier expression.
-- Explain undocumented CEWE conventions, empirical calibration, ownership, and non-obvious Python mechanisms in focused comments.
+- If a function or method's purpose is unclear from its name, start it with a short docstring explaining what it does and why. For tests, explain the behaviour or regression being checked.
+- Put a focused comment immediately before a block whose reasoning is hard to infer. Explain the CEWE convention, calibration, ownership rule or Python mechanism behind it. Avoid repeating what the statements already say.
 - Use descriptive domain names; avoid unrelated formatting, consistency renames, and architectural rewrites of working code.
 - Write for contributors who may be new to Python or this project, including coding assistants. Prefer straightforward code and descriptive names over clever or cryptic abstractions.
 - Run `python -m mypy` from the repository root and resolve all errors before pushing.

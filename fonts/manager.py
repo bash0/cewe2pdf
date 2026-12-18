@@ -44,6 +44,11 @@ def addAdditionalFontsFromFile(configFontFileName, ttfFiles, fontDirs):
 
 def findAndRegisterFonts(configSection, appDataDir, albumBaseFolder, cewe_folder,
                          state: ConversionState): # pylint: disable=too-many-statements
+    """Register usable font faces and families for this album with ReportLab.
+
+    Return the mapping from registered face names to files. Explicit family
+    definitions in the INI take precedence over families inferred from files.
+    """
     ttfFiles: list[str] = []
     fontDirs = []
     recursiveFontDirs = []
@@ -89,7 +94,7 @@ def findAndRegisterFonts(configSection, appDataDir, albumBaseFolder, cewe_folder
     buildFontsToRegisterFromTtfFiles(ttfFiles, fontsToRegister, familiesToRegister)
 
     logging.info(f"Found {len(fontsToRegister)} fonts; registering them")
-    # We need to loop over the keys, not the list iterator, so we can delete keys from the list in the loop
+    # Iterate over a copy of the names so failed registrations can be removed safely.
     for curFontName in list(fontsToRegister):
         try:
             pdfmetrics.registerFont(TTFont(curFontName, fontsToRegister[curFontName]))
@@ -142,6 +147,12 @@ def findAndRegisterFonts(configSection, appDataDir, albumBaseFolder, cewe_folder
 
 
 def buildFontsToRegisterFromTtfFiles(ttfFiles, fontList, fontFamilyList):
+    """Build two lookups from the names stored inside the font files.
+
+    CEWE specifies a family and style. fontFamilyList resolves that pair to
+    a face name, and fontList maps the face name to the file ReportLab needs.
+    Both dictionaries are filled in place before registration.
+    """
     if len(ttfFiles) > 0:
         redefinedCount = 0
         ttfFiles = list(dict.fromkeys(ttfFiles)) # remove duplicates
@@ -163,17 +174,20 @@ def buildFontsToRegisterFromTtfFiles(ttfFiles, fontList, fontFamilyList):
                 configlogger.warning(f'Could not get full font name: {ttfFile}')
                 continue
 
-            # Cewe offers the users "fonts" which really name a "font family" (so that you can then use
-            # the B or I buttons to get bold or italic.)  The mcf file contains those (family) names.
-            # So we're going to register (with pdfmetrics):
-            #   (1) a lookup between the cewe font (family) name and up to four fontNames (for R,B,I,BI)
-            #   (2) a lookup between these four fontNames and the ttf file implementing the font
-            # Observe that these fontNames are used only internally in this code, to create the one-to-four
-            #  connection between the cewe font (family) name and the ttf files. The names used to be created
-            #  in code, but now we just use the official full font name
-            # EXCEPT that there's a special case ... the three FranklinGothic ttf files from CEWE are badly defined
-            #  because the fontFullName is identical for all three of them, namely FranklinGothic, rather than
-            #  including the subfamily names which are Regular, Medium, Medium Italic
+            # The "font" a user selects in CEWE is a font family. The MCF stores
+            # that family name, and the Bold and Italic buttons select a face.
+            # To reproduce those choices in ReportLab we need two lookups:
+            #   (1) family name -> up to four face names (regular, bold, italic, bold italic)
+            #   (2) face name -> the TTF file that supplies that face
+            #
+            # We used to construct the face names ourselves. We now use each
+            # font's official full name to connect the two lookups, with two
+            # adjustments:
+            #   * CEWE's FranklinGothic files for Regular, Medium and Medium Italic
+            #     all give the same full name, FranklinGothic. Append the subfamily
+            #     for Medium and Medium Italic so each file has its own entry.
+            #   * For a regular face whose full name is the family name followed
+            #     by " Regular", use the family name alone.
             if (fontFullName == fontFamily) and fontSubFamily not in ('Regular', 'Light', 'Roman'):
                 # We have a non-"normal" subfamily where the full font name which is not different from the family name.
                 # That may be a slightly dubious font definition, and it seems to cause us trouble. First, warn about it,
@@ -243,10 +257,11 @@ def verifyFontNameConventions(m_familyname, normal=None, bold=None, italic=None,
         configlogger.info(f"Unconventional font names in family '{m_familyname}': n='{normal}' b='{bold}' i='{italic}' bi='{boldItalic}'")
 
 def getExplicitlyRegisteredFamilyNames(defaultConfigSection, fontList, registeredFamilies=None):
+    """Register valid INI families and return their names so automatic discovery leaves them alone."""
     if defaultConfigSection is None:
         return []
     explicitFamilyNames = []
-    ff = defaultConfigSection.get('FontFamilies', '').splitlines()  # newline separated list of folders
+    ff = defaultConfigSection.get('FontFamilies', '').splitlines()
     explicitFontFamilies = filter(lambda bg: (len(bg) != 0), ff)
     for explicitFontFamily in explicitFontFamilies:
         members = explicitFontFamily.split(",")

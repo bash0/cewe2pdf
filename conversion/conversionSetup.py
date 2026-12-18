@@ -120,6 +120,7 @@ def loadMissingCharacterRules(configuration, state):
 
 
     def parseRules(optionName, isFontOverride=False):
+        """Resolve one INI rule set by source font family and Unicode character."""
         rules: dict[tuple[str, str], str | tuple[str, str]] = {}
         invalidKeys = set()
 
@@ -164,6 +165,8 @@ def loadMissingCharacterRules(configuration, state):
 
                 key = (fontFamily, character)
 
+                # Conflicting entries disable the rule. Remember the key after
+                # removing the first entry so a third cannot reinstate it.
                 if key in rules or key in invalidKeys:
                     rules.pop(key, None)
                     invalidKeys.add(key)
