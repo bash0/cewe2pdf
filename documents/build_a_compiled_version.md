@@ -11,10 +11,21 @@ for private distribution.
 
 ## Windows build
 
-Prepare the [normal source environment](../README.md#install), then install the
-Windows-only build overlay:
+**Python 3.12** is the supported Windows build version and the one used in CI.
+Newer versions may work, but the automated build does not test them.
+Use the [README environment instructions](../README.md#2-create-a-python-environment)
+to create and activate a virtual environment or Conda environment. For a fresh
+Windows build, stop after activation and use the commands below.
+
+The [Windows requirements file](../requirements-winexe.txt) is self-contained
+for Python dependencies. It includes the pins from `requirements-pinned.txt`
+plus PyInstaller and its dependencies. You can skip separate installs of
+`requirements.txt` and `requirements-pinned.txt`. Install the
+[native Cairo runtime](../README.md#3-install-the-cairo-runtime) separately.
 
 ```powershell
+python --version
+python -m pip install --upgrade pip
 python -m pip install -r requirements-winexe.txt
 python -m PyInstaller cewe2pdf.spec --noconfirm --clean
 .\dist\cewe2pdf.exe --version
@@ -58,6 +69,35 @@ the converter does not import these hooks at run time. Hosts using a pinned
 converter revision must adopt a revision containing the updated hook and rebuild.
 The undated smoke PDF is outside the dated regression cleanup pattern; remove it
 separately when finished.
+
+### Troubleshooting Windows builds
+
+**PyInstaller cannot find Cairo.** The [build specification](../cewe2pdf.spec)
+looks first for the file named by `CEWE2PDF_CAIRO_DLL`, then for
+`libcairo-2.dll` on `PATH`, then in `%ProgramFiles%\GTK3-Runtime Win64\bin`.
+To select a particular installation, set the full DLL path in the same
+PowerShell session before running PyInstaller. For example, with MSYS2
+MINGW64 installed in its default location, use
+
+```powershell
+$env:CEWE2PDF_CAIRO_DLL = 'C:\msys64\mingw64\bin\libcairo-2.dll'
+Test-Path -LiteralPath $env:CEWE2PDF_CAIRO_DLL -PathType Leaf
+```
+
+If the check returns `False`, correct the path or install the runtime.
+The [Windows CI job](../.github/workflows/pythonapp.yml) uses the MSYS2
+package `mingw-w64-x86_64-cairo`.
+
+**The DLL exists but Windows cannot load it.** Check that the Cairo runtime
+matches the Python architecture and that its supporting DLLs are still in
+the same `bin` directory. The specification searches beside the Cairo DLL
+for its dependencies. Copying just `libcairo-2.dll` can leave those behind.
+Rebuild and repeat both smoke tests after correcting the runtime.
+
+**A Python module is missing.** Run `python -m pip --version` to check the
+environment path and `python -m pip check` to check installed dependencies.
+If only the EXE fails, confirm you built with `cewe2pdf.spec` so PyInstaller
+uses the project's import hooks.
 
 ## Linux build
 
