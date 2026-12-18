@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started with cewe2pdf and Styled Album Editor</title>
+<style>
+body {max-width: 43rem; margin: 3rem auto; padding: 0 1rem; color: #203247; font: 17px/1.5 "Segoe UI", sans-serif}
+h1, h2 {line-height: 1.2}
+h1 {font-size: 1.85em; margin: .3em 0}
+h2 {font-size: 1.25em; color: #086962; margin: 1.35em 0 .5em}
+p, ol {margin: .55em 0}
+li {margin-bottom: .4em}
+ol {padding-left: 1.5em}
+code, pre {font: .92em/1.5 Consolas, monospace; overflow-wrap: anywhere}
+pre, aside {padding: .7em 1em; border-left: 3px solid #09827a; background: #edf7f6; white-space: pre-wrap}
+small {font-weight: bold; letter-spacing: .1em; color: #086962}
+@media print {body {font-size: 10.5pt; margin: 0; max-width: none} section {break-inside: avoid}}
+</style>
+<body>
+<small>WINDOWS &nbsp; / &nbsp; GETTING STARTED</small>
+<h1>From CEWE album to PDF</h1>
+<p>Use <strong>cewe2pdf</strong> for a PDF of the whole album. Use <strong>Styled Album Editor</strong> to make changes or export selected pages. Each program works independently. You can skip the editor entirely.</p>
+<aside><strong>Try it first without cewe2pdf.ini.</strong> Both the right-click command below and the editor look for CEWE automatically. For best results, have the CEWE software you used to make the album installed on this PC. You don’t need Python.</aside>
+<section>
+<h2>1. Make your first PDF</h2>
+<ol>
+<li>Extract any ZIP files first. Save your album in CEWE. If it’s an <code>.mcf</code> file, keep its accompanying photo folder beside it. A packed <code>.mcfx</code> file contains its photos.</li>
+<li>In File Explorer, double-click <code>cewe2pdf.exe</code> and accept the offer to add the right-click command for your Windows account. Double-clicking an album will still open it in its usual program.</li>
+<li>Right-click the album file and choose <strong>Create PDF with cewe2pdf</strong>. On Windows 11, look under <strong>Show more options</strong> if necessary.</li>
+<li>Look beside the album. For <code>Holiday.mcf</code> you’ll find <code>Holiday.mcf.pdf</code> and a conversion log, <code>Holiday.mcf.log</code>. Check a few pages against CEWE. Rename any PDF you want to keep before converting again.</li>
+</ol>
+</section>
+<section>
+<h2>2. If backgrounds, frames, clipart or fonts are missing</h2>
+<p>Open the log in Notepad and look for the CEWE folder it found. If the location is missing or wrong, tell both programs where to look.</p>
+<ol>
+<li>Find your CEWE program folder. Your photo supplier’s name may appear in the path. Check that it contains <code>Resources&#92;config&#92;keyaccount.xml</code>. Copy the path to the folder <strong>containing</strong> <code>Resources</code>.</li>
+<li>In Notepad, enter these two lines. Replace the example path with yours, without quotation marks.</li>
+</ol>
+<pre>[DEFAULT]
+cewe_folder = C:\Program Files\Elkjop fotoservice\elkjop fotoservice</pre>
+<p>Choose <strong>File &gt; Save as</strong>, select <strong>All files</strong> and <strong>UTF-8</strong>, and save as <code>cewe2pdf.ini</code> beside the album. Check that Windows hasn’t added <code>.txt</code>. If an INI already exists, update the setting under <code>[DEFAULT]</code> and keep the other settings.</p>
+<p>One INI covers all albums in that folder. Run the conversion again. If the album is open in Styled Album Editor, reopen it to pick up the change.</p>
+</section>
+<section>
+<h2>3. Try Styled Album Editor</h2>
+<p>Keep the entire <code>StyledAlbumEditor</code> folder together, including <code>_internal</code> and <code>StyledAlbumWorker.exe</code>. Double-click <code>StyledAlbumEditor.exe</code> and choose <strong>File &gt; Open album…</strong>. For a first experiment, close the album in CEWE and use <strong>File &gt; Save as…</strong> to save your edits to a separate copy.</p>
+<p>To export a few pages, choose <strong>Tools &gt; Generate PDF…</strong> and try <code>1-5, 7</code>. You can include your current edits in the PDF without saving them to the album. You don’t need a template album for this.</p>
+</section>
+</body>
+</html>

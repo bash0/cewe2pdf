@@ -147,3 +147,8 @@ exe = EXE(
     entitlements_file=None,
     icon='assets/cewe2pdf-icon.ico',
 )
+
+# Keep the guide beside the EXE so it can be read before launching the program.
+if sys.platform == 'win32':
+    guide = Path(SPECPATH) / 'documents' / 'Getting-started-Windows.html'
+    shutil.copyfile(guide, Path(DISTPATH) / guide.name)
