@@ -537,6 +537,16 @@ with line breaks, nested markup, tables, lists, non-left alignment, or text
 which would run beyond the frame fall back to the older non-breaking-space
 approximation. Tabbed text does not wrap across tab stops.
 
+#### Spacing with non-breaking spaces
+
+If you need to space or position text by hand, use non-breaking spaces, which are
+honoured by `cewe2pdf`. On Windows a non-breaking space is inserted using the numeric keypad,
+with num lock on:
+
+Hold Alt, type 0160, release Alt. 
+
+This sequence inserts a Unicode non-breaking space U+00A0, represented in UTF-8 in the mcf file as C2A0. Look at the mcf file in a binary editor to verify this, because a normal text editor will display it just as a space!  There is surely some similar way to insert a non-breaking space on other platforms.
+
 #### Text backgrounds
 
 The text-area background is drawn separately from the text itself. CEWE can
