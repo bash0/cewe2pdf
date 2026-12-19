@@ -382,7 +382,7 @@ substitution may change wrapping even when the requested appearance is similar.
 `.mcf` is the format that Cewe has used for many years for albums, until the introduction of the newer `.mcfx` format around 2023. This is the format around which `cewe2pdf` has been developed; the file content is XML. There is always a folder `<album>_mcf-Dateien` associated with a `.mcf` file, containing the images used in the album.
 
 ### .mcfx
-If your CEWE software uses `.mcfx` files for your projects, you can specify the file name directly on the command line. The `.mcfx` file format is actually a SQLite database containing a single `.mcf` file and the related image files. `cewe2pdf` will create a temporary directory, unpack the `.mcfx` there, process the result, and then delete the temporary directory again
+If your CEWE software uses `.mcfx` files for your projects, you can specify the file name directly on the command line. The `.mcfx` file format is actually a SQLite database containing a single `.mcf` file (`data.mcf` is the only name we have ever seen) and the related image files. `cewe2pdf` will create a temporary directory, unpack the `.mcfx` there, process the result, and then delete the temporary directory again
 
 ### .xmcf
 If your CEWE software uses `.xmcf` files for your projects, you can simply still use this. The `.xmcf` file format is just an archive of the `*.mcf` file, the `<album>_mcf-Dateien` folder and a few other files. Right click the `.xmcf` file and your os should offer to open the archive. Copy the relevant files out of it, and you should be all set for the next steps.
