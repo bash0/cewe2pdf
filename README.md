@@ -116,6 +116,25 @@ conversion. cewe2pdf will use locally installed fonts and the images contained
 with the album. It reports each unavailable CEWE background, clipart or
 passepartout and leaves that decoration out of the PDF.
 
+### 5. Run with Docker (optional)
+
+If you do not want to install Python and Cairo on your machine, build the
+container image from the repository directory:
+
+```shell
+docker build -t cewe2pdf .
+```
+
+Mount the workind directory containing your album into `/data` and pass the album file as
+an argument. The container runs `cewe2pdf.py` from `/app`, where it reads
+`cewe2pdf.ini`:
+
+```shell
+docker run --rm -v $(pwd):/data cewe2pdf /data/MyAlbum.mcf
+```
+
+This will generate `MyAlbum.mcf.pdf` in your current working directory.
+
 ## Configuration files
 
 ### cewe2pdf.ini
