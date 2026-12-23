@@ -22,7 +22,7 @@ more detail for users, contributors, and coding assistants.
 | What you want to do | Where to look |
 | --- | --- |
 | Install, configure, and run the converter | [Installation](#install), [configuration](#configuration-files), and [usage](#using-the-program) in this README |
-| Understand supported features and products | [Feature implementations](#feature-implementations) and [acceptable products](#acceptable-products) |
+| Understand supported products, album formats, and features | [Acceptable products](#acceptable-products), [album formats](#album-files) and [feature implementations](#feature-implementations)|
 | Start development or understand the architecture | [Developer guide](documents/DEVELOPER_GUIDE.md) |
 | Investigate rendering performance and parallel image preparation | [Rendering optimisation research](documents/RENDERING_OPTIMISATION.md) |
 | Understand implementation decisions and CEWE conventions | [Project context](documents/PROJECT_CONTEXT.md) |
