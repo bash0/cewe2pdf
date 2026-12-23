@@ -154,6 +154,7 @@ class AlbumIndex(): # pylint: disable=too-many-instance-attributes
                 f'To fit one page, ' + '; or '.join(suggestions) + '.')
 
     def GenerateIndexPage(self, pdf):
+        """Draw as many index pages as needed and remember the clickable area of each row."""
         if not self.indexing:
             return
         logging.info("Generating index page")
@@ -195,6 +196,8 @@ class AlbumIndex(): # pylint: disable=too-many-instance-attributes
             pdf.drawString(left_margin, y_position, text)
             pdf.drawString(left_margin + text_width, y_position, dots)
             pdf.drawString(right_margin - page_number_width, y_position, page_number_str)
+            # Print the album page number, but link to its position in the
+            # output PDF. Exporting a page selection can make the two differ.
             self.indexLinks.append(IndexLink(
                 index_page_number, left_margin, y_position - self.indexFontSize * 0.25,
                 right_margin, y_position + self.indexFontSize * 0.9,
