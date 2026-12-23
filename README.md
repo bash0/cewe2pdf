@@ -22,7 +22,7 @@ more detail for users, contributors, and coding assistants.
 | What you want to do | Where to look |
 | --- | --- |
 | Install, configure, and run the converter | [Installation](#install), [configuration](#configuration-files), and [usage](#using-the-program) in this README |
-| Understand supported features and products | [Feature implementations](#feature-implementations) and [acceptable products](#acceptable-products) |
+| Understand supported products, album formats, and features | [Acceptable products](#acceptable-products), [album formats](#album-files) and [feature implementations](#feature-implementations)|
 | Start development or understand the architecture | [Developer guide](documents/DEVELOPER_GUIDE.md) |
 | Investigate rendering performance and parallel image preparation | [Rendering optimisation research](documents/RENDERING_OPTIMISATION.md) |
 | Understand implementation decisions and CEWE conventions | [Project context](documents/PROJECT_CONTEXT.md) |
@@ -115,6 +115,25 @@ If CEWE is not installed, configuration is not required for a best-effort
 conversion. cewe2pdf will use locally installed fonts and the images contained
 with the album. It reports each unavailable CEWE background, clipart or
 passepartout and leaves that decoration out of the PDF.
+
+### 5. Run with Docker (optional)
+
+If you do not want to install Python and Cairo on your machine, build the
+container image from the repository directory:
+
+```shell
+docker build -t cewe2pdf .
+```
+
+Mount the workind directory containing your album into `/data` and pass the album file as
+an argument. The container runs `cewe2pdf.py` from `/app`, where it reads
+`cewe2pdf.ini`:
+
+```shell
+docker run --rm -v $(pwd):/data cewe2pdf /data/MyAlbum.mcf
+```
+
+This will generate `MyAlbum.mcf.pdf` in your current working directory.
 
 ## Configuration files
 
@@ -382,7 +401,7 @@ substitution may change wrapping even when the requested appearance is similar.
 `.mcf` is the format that Cewe has used for many years for albums, until the introduction of the newer `.mcfx` format around 2023. This is the format around which `cewe2pdf` has been developed; the file content is XML. There is always a folder `<album>_mcf-Dateien` associated with a `.mcf` file, containing the images used in the album.
 
 ### .mcfx
-If your CEWE software uses `.mcfx` files for your projects, you can specify the file name directly on the command line. The `.mcfx` file format is actually a SQLite database containing a single `.mcf` file and the related image files. `cewe2pdf` will create a temporary directory, unpack the `.mcfx` there, process the result, and then delete the temporary directory again
+If your CEWE software uses `.mcfx` files for your projects, you can specify the file name directly on the command line. The `.mcfx` file format is actually a SQLite database containing a single `.mcf` file (`data.mcf` is the only name we have ever seen) and the related image files. `cewe2pdf` will create a temporary directory, unpack the `.mcfx` there, process the result, and then delete the temporary directory again
 
 ### .xmcf
 If your CEWE software uses `.xmcf` files for your projects, you can simply still use this. The `.xmcf` file format is just an archive of the `*.mcf` file, the `<album>_mcf-Dateien` folder and a few other files. Right click the `.xmcf` file and your os should offer to open the archive. Copy the relevant files out of it, and you should be all set for the next steps.
@@ -536,6 +555,16 @@ It is not a general replacement for ReportLab paragraph layout. Paragraphs
 with line breaks, nested markup, tables, lists, non-left alignment, or text
 which would run beyond the frame fall back to the older non-breaking-space
 approximation. Tabbed text does not wrap across tab stops.
+
+#### Spacing with non-breaking spaces
+
+If you need to space or position text by hand, use non-breaking spaces, which are
+honoured by `cewe2pdf`. On Windows a non-breaking space is inserted using the numeric keypad,
+with num lock on:
+
+Hold Alt, type 0160, release Alt. 
+
+This sequence inserts a Unicode non-breaking space U+00A0, represented in UTF-8 in the mcf file as C2A0. Look at the mcf file in a binary editor to verify this, because a normal text editor will display it just as a space!  There is surely some similar way to insert a non-breaking space on other platforms.
 
 #### Text backgrounds
 
