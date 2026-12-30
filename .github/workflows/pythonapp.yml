@@ -72,15 +72,15 @@ jobs:
       id: msys2
       uses: msys2/setup-msys2@v2
       with:
-        msystem: MINGW64
+        msystem: UCRT64
         update: true
-        install: mingw-w64-x86_64-cairo
+        install: mingw-w64-ucrt-x86_64-cairo
     - name: Locate Cairo for the standalone build
       shell: pwsh
       env:
         MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
       run: |
-        $cairoDll = Join-Path $env:MSYS2_LOCATION 'mingw64\bin\libcairo-2.dll'
+        $cairoDll = Join-Path $env:MSYS2_LOCATION 'ucrt64\bin\libcairo-2.dll'
         if (-not (Test-Path $cairoDll)) {
           throw "The MSYS2 Cairo DLL was not installed at $cairoDll"
         }

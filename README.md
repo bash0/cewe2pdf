@@ -136,11 +136,28 @@ docker run --rm -v $(pwd):/data -w /data cewe2pdf /data/MyAlbum.mcf
 This generates `MyAlbum.mcf.pdf` in the directory mounted at `/data`, which is
 your current directory in this example.
 
-You can keep `cewe2pdf.ini` and `additional_fonts.txt` alongside the album in
-that directory. The converter reads `cewe2pdf.ini` from `/app` and then from
-the album directory `/data`; values in the album's file override matching
-values from `/app`. It searches for `additional_fonts.txt` in the album
-directory first.
+Keep `cewe2pdf.ini` and `additional_fonts.txt` alongside the album in that
+directory. With `-w /data`, the converter reads configuration from the mounted
+album directory. It searches for `additional_fonts.txt` there first. The image
+contains a sample `cewe2pdf.ini` under `/app`, but this command runs from `/data`,
+so create an album-side file to configure this conversion.
+
+For a basic conversion using fonts installed in the container, put this in
+`cewe2pdf.ini` beside the album:
+
+```ini
+[DEFAULT]
+cewe_folder =
+loadSystemFonts = True
+```
+
+The image includes DejaVu core fonts for that setting. Without an INI file,
+system-font loading stays disabled. This baseline still does not provide CEWE's
+fonts, backgrounds, clipart or passepartouts, so albums that use those resources
+will have substitutions or missing decorations. For faithful output, mount the
+CEWE installation and set `cewe_folder` as described below. If you copy a test
+INI, replace any test-only value such as `cewe_folder = tests`; that path does
+not identify a CEWE installation in the container.
 
 Paths written inside either configuration file must refer to locations inside
 the container. The `-w /data` option makes relative font paths in

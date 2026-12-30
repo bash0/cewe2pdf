@@ -8,6 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 \
     libcairo2 \
     libglib2.0-0 \
+    fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -17,10 +18,10 @@ RUN pip install --no-cache-dir -r requirements-pinned.txt
 
 COPY . .
 
-# cewe2pdf.ini and loggerconfig.yaml are looked up in the current
-# directory, so keep /app as the workdir.
-# Albums are read from and written to /data: mount your album folder there.
+# Keep /app as the default working directory for project-level configuration.
+# Callers can use /data as their working directory for album-relative paths.
+# The absolute entrypoint keeps the script available in either case.
 VOLUME ["/data"]
 
-ENTRYPOINT ["python", "cewe2pdf.py"]
+ENTRYPOINT ["python", "/app/cewe2pdf.py"]
 CMD ["--help"]

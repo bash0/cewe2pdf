@@ -34,6 +34,7 @@
     <Content Include=".gitignore" />
     <Content Include=".pylintrc" />
     <Content Include="additional_fonts.example.txt" />
+    <Content Include="Dockerfile" />
     <Content Include="documents\build_a_compiled_version.md" />
     <Content Include="documents\CeweEditorTips.md" />
     <Content Include="documents\PROJECT_CONTEXT.md" />
