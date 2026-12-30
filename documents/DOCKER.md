@@ -53,6 +53,33 @@ font substitutions and missing decorations. A test-only setting such as
 `cewe_folder = tests` does not point to a CEWE installation inside the
 container.
 
+`loadSystemFonts = True` searches font directories inside the container; it
+does not automatically search the host computer's fonts. To use Windows system
+fonts, mount the Windows Fonts folder under `/usr/share/fonts`, which the
+container scans. In PowerShell, check the folder and mount it read-only:
+
+```powershell
+$windowsFonts = Join-Path $env:WINDIR 'Fonts'
+Test-Path -LiteralPath $windowsFonts
+```
+
+When the check returns `True`, add this volume to the Docker command:
+
+```powershell
+-v "${windowsFonts}:/usr/share/fonts/windows:ro"
+```
+
+Run the album with Windows system fonts mounted:
+
+```powershell
+docker run --rm -v "${PWD}:/data" -v "${windowsFonts}:/usr/share/fonts/windows:ro" -w /data cewe2pdf /data/MyAlbum.mcf
+```
+
+Windows per-user fonts can be mounted the same way from
+`%LOCALAPPDATA%\Microsoft\Windows\Fonts` if that folder exists. Mount it at a
+subdirectory under `/usr/share/fonts`, such as `/usr/share/fonts/user`, so
+`loadSystemFonts` can find those files too.
+
 ## Use a CEWE installation from the host
 
 The container cannot see host files until Docker bind-mounts them. Mount the
@@ -87,7 +114,7 @@ loadSystemFonts = True
 Run from the album folder. PowerShell:
 
 ```powershell
-docker run --rm -v "${PWD}:/data" -v "${ceweRoot}:/cewe:ro" -w /data cewe2pdf /data/MyAlbum.mcf
+docker run --rm -v "${PWD}:/data" -v "${ceweRoot}:/cewe:ro" -v "${windowsFonts}:/usr/share/fonts/windows:ro" -w /data cewe2pdf /data/MyAlbum.mcf
 ```
 
 macOS or Linux:
