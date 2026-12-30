@@ -37,6 +37,7 @@
     <Content Include="Dockerfile" />
     <Content Include="documents\build_a_compiled_version.md" />
     <Content Include="documents\CeweEditorTips.md" />
+    <Content Include="documents\DOCKER.md" />
     <Content Include="documents\PROJECT_CONTEXT.md" />
     <Content Include="AGENTS.md" />
     <Content Include="documents\history\source-reorganization-2026.md" />
