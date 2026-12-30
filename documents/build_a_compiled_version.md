@@ -77,16 +77,17 @@ looks first for the file named by `CEWE2PDF_CAIRO_DLL`, then for
 `libcairo-2.dll` on `PATH`, then in `%ProgramFiles%\GTK3-Runtime Win64\bin`.
 To select a particular installation, set the full DLL path in the same
 PowerShell session before running PyInstaller. For example, with MSYS2
-MINGW64 installed in its default location, use
+UCRT64 installed in its default location, use
 
 ```powershell
-$env:CEWE2PDF_CAIRO_DLL = 'C:\msys64\mingw64\bin\libcairo-2.dll'
+$env:CEWE2PDF_CAIRO_DLL = 'C:\msys64\ucrt64\bin\libcairo-2.dll'
 Test-Path -LiteralPath $env:CEWE2PDF_CAIRO_DLL -PathType Leaf
 ```
 
 If the check returns `False`, correct the path or install the runtime.
-The [Windows CI job](../.github/workflows/pythonapp.yml) uses the MSYS2
-package `mingw-w64-x86_64-cairo`.
+For a new MSYS2 installation, use its UCRT64 environment and the package
+`mingw-w64-ucrt-x86_64-cairo`. The [Windows CI job](../.github/workflows/pythonapp.yml)
+uses the same package and locates it under `ucrt64\bin`.
 
 **The DLL exists but Windows cannot load it.** Check that the Cairo runtime
 matches the Python architecture and that its supporting DLLs are still in

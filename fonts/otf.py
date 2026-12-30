@@ -86,8 +86,8 @@ def getTtfsFromOtfs(otfFiles, ttfdirPath=None):
     if ttfdirPath is None:
         ttfdirPath = appdata_dir()
 
-    if not os.path.exists(ttfdirPath):
-        os.mkdir(ttfdirPath)
+    # Fresh Linux containers may not have created the parent app-data folders yet.
+    os.makedirs(ttfdirPath, exist_ok=True)
 
     for otfFile in otfFiles:
         if "LiebeGerda-BoldItalic" in otfFile:

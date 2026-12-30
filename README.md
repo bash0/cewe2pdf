@@ -22,6 +22,7 @@ more detail for users, contributors, and coding assistants.
 | What you want to do | Where to look |
 | --- | --- |
 | Install, configure, and run the converter | [Installation](#install), [configuration](#configuration-files), and [usage](#using-the-program) in this README |
+| Run the converter in Docker | [Docker guide](documents/DOCKER.md) |
 | Understand supported products, album formats, and features | [Acceptable products](#acceptable-products), [album formats](#album-files) and [feature implementations](#feature-implementations)|
 | Start development or understand the architecture | [Developer guide](documents/DEVELOPER_GUIDE.md) |
 | Investigate rendering performance and parallel image preparation | [Rendering optimisation research](documents/RENDERING_OPTIMISATION.md) |
@@ -118,53 +119,8 @@ passepartout and leaves that decoration out of the PDF.
 
 ### 5. Run with Docker (optional)
 
-If you do not want to install Python and Cairo on your machine, build the
-container image from the repository directory:
-
-```shell
-docker build -t cewe2pdf .
-```
-
-Mount the directory containing your album into `/data` and pass the album file
-as an argument. The container runs `cewe2pdf.py` from `/app`; the mounted album
-directory is still available to the converter:
-
-```shell
-docker run --rm -v $(pwd):/data -w /data cewe2pdf /data/MyAlbum.mcf
-```
-
-This generates `MyAlbum.mcf.pdf` in the directory mounted at `/data`, which is
-your current directory in this example.
-
-You can keep `cewe2pdf.ini` and `additional_fonts.txt` alongside the album in
-that directory. The converter reads `cewe2pdf.ini` from `/app` and then from
-the album directory `/data`; values in the album's file override matching
-values from `/app`. It searches for `additional_fonts.txt` in the album
-directory first.
-
-Paths written inside either configuration file must refer to locations inside
-the container. The `-w /data` option makes relative font paths in
-`additional_fonts.txt` resolve from the mounted album directory.
-
-The container image does not include the CEWE resources installed on your
-computer. To use CEWE-provided fonts, backgrounds, clipart, and passepartouts,
-mount your CEWE installation read-only and set `cewe_folder` in the album's
-`cewe2pdf.ini` to the mount path. For example, add this mount to the command
-(replace the host path with your CEWE installation directory):
-
-```shell
--v "/path/to/CEWE installation:/cewe:ro"
-```
-
-Then set this in the album's `/data/cewe2pdf.ini`:
-
-```ini
-[DEFAULT]
-cewe_folder = /cewe
-```
-
-Other host folders referenced by either configuration file, such as extra
-fonts, must also be mounted and referenced by their container paths.
+See the [Docker guide](documents/DOCKER.md) for building the image, basic
+conversion, and mounting CEWE resources from Windows, macOS, or Linux.
 
 ## Configuration files
 
