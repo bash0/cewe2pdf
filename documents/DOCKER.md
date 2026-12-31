@@ -15,7 +15,10 @@ docker build -t cewe2pdf .
 The Dockerfile uses Linux containers. Docker Desktop should be running with its
 Linux container engine. Rebuild the image after changing the Dockerfile or
 converter source. Mounting an album or CEWE installation does not require an
-image rebuild.
+image rebuild. To build and run a small conversion manually on a GitHub Linux
+runner, use the [Docker image smoke workflow](../.github/workflows/docker_smoke.yml).
+It starts only when selected from the GitHub Actions page; it does not run on
+each push.
 
 ## Convert an album with the basic setup
 
