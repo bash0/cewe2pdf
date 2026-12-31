@@ -127,6 +127,11 @@ def convertMcf(albumname, keepDoublePages: bool, pageNumbers=None, mcfxTmpDir=No
 
 
 def collectArgsAndConvert():
+    """Handle command-line and Windows Explorer requests, including installation.
+
+    Keep argument parsing and user notifications here so callers of convertMcf
+    can run the same conversion without the command-line interface.
+    """
     class CustomArgFormatter(argparse.ArgumentDefaultsHelpFormatter, argparse.RawDescriptionHelpFormatter):
         pass
 

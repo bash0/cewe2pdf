@@ -77,6 +77,7 @@ class TabbedTextLine(Flowable):
         return required_width, self.height
 
     def draw(self):
+        """Draw the positioned runs of one tabbed line on a shared baseline."""
         placements, _required_width = self._layout()
         if not placements:
             return

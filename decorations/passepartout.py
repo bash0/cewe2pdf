@@ -47,7 +47,11 @@ class Passepartout():
 
     @staticmethod
     def extractAllInfosFromXml(xmlFileName: str):
-        # read information from xml file about passepartout
+        """Yield the mask, optional artwork and photo opening for each recognised decoration.
+
+        One resource file can describe several designs. The album refers to
+        each design by its designElementId, which can occur at either XML level.
+        """
 
         try:
             with open(xmlFileName, 'rb') as clipArtXml:
@@ -104,10 +108,7 @@ class Passepartout():
 
     @staticmethod
     def buildElementIdIndex(directoryList: list[str] | tuple[str, ...] | str | Path | None) -> dict[int, str]:
-        # go through directories and search for .xml files and build a dictionary of
-        #  designElementId to .xml file
-
-        # a dictionary for passepartout element IDs to file name
+        """Map each passepartout ID used by CEWE to the XML file describing its frame."""
         passepartoutIdDict: dict[int, str] = {}
 
         if directoryList is None:
@@ -128,7 +129,7 @@ class Passepartout():
                     # print(os.path.join(dirpath, filename))
         configlogger.info(f"Found {len(xmlFileList):d} XML files.")
 
-        # load each .xml file and extract the information
+        # Several IDs can point to one file. For repeated IDs the last file scanned wins.
         for curXmlFile in xmlFileList:
             # print("Parsing passepartout: {}".format(curXmlFile))
             for xmlInfo in Passepartout.extractAllInfosFromXml(curXmlFile):

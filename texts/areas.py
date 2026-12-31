@@ -39,8 +39,13 @@ from .shadows import hasEnabledTextShadow, drawTextShadow
 
 def processAreaTextTag(textTag, additional_fonts, area, areaWidth, areaHeight, areaRot, pdf, transCx, transCy,  # noqa: C901
                        pgno, context: RenderContext, state: ConversionState, albumIndex: AlbumIndex):
+    """Draw one CEWE text box, including its background, shadows and borders.
+
+    Read the embedded HTML and the surrounding MCF formatting together.
+    Text art has its own renderer. For ordinary text, measure the paragraphs
+    before choosing the final font scale and vertical position.
+    """
     mcf2rl = context.mcf_to_reportlab
-    # note: it would be better to use proper html processing here
 
     def extract_text_sections(fragment, sep=" / "):
         from lxml.html import fromstring # local import avoids conflict pylint: disable=import-outside-toplevel
@@ -283,12 +288,14 @@ def processAreaTextTag(textTag, additional_fonts, area, areaWidth, areaHeight, a
 
     backgroundColor, textAreaAlpha = getTextBackground(area)
 
-    # See the comment below in processTextCore about text wrapping issues. This seems to be
-    # caused by cewe2pdf rendering fonts with a slightly thicker stroke than CEWE's Qt renderer.
-    # It is unclear why that is. However a workaround here is that we can compensate, only when
-    # needed, by applying a 0.99^n scale factor to the font rendering. We do that up to n=3 times.
-    # Generally it resolves the wrapping issue with n=1.
-
+    # In some albums a line that just fits in CEWE wraps in the PDF. The
+    # strokes can look slightly heavier than in CEWE's Qt rendering, but we
+    # haven't established whether that explains the different line breaks.
+    #
+    # Making the frame taller keeps the text visible but leaves the word on
+    # the wrong line. Try the original size first, then shrink by 1% up to
+    # three times (scale = 0.99 ** n). In practice one reduction usually
+    # suffices. Keep the taller frame as a last resort after the final retry.
     maxShrinkCount = 3
     iterationsToShrinkFontWhenNecessary = maxShrinkCount
     scaleFactor = 1.0
@@ -296,14 +303,14 @@ def processAreaTextTag(textTag, additional_fonts, area, areaWidth, areaHeight, a
     firstFinalTotalHeight = 0.0
     originalFrameHeight = mcf2rl * areaHeight
 
-    # The code used to use a global variable to store the flowables. This leads to problems where a
-    # flowable in one text area can, in extreme circumstances, appear in another. So, we use a local variable.
+    # Keep the flowables local to this box. When the list was global, text
+    # left over from one box could occasionally appear in the next one.
     pdf_flowableList: list[Flowable] = []
     pdf_styleN = None
 
     while True:
-        # Reset it each time we go round this loop. Normally we only call processTextCore once.
-        # But, if we encounter the text wrapping issue, we will try again.
+        # ReportLab paragraphs retain their style and line breaks. Rebuild
+        # them for this attempt so earlier layouts cannot leak into the PDF.
         pdf_flowableList = []
         # set default para style in case there are no spans to set it.
         pdf_styleN = CreateParagraphStyle(
@@ -330,7 +337,7 @@ def processAreaTextTag(textTag, additional_fonts, area, areaWidth, areaHeight, a
         scaleFactor *= scaleAdjustment
         logging.debug(f'Trying to shrink font by {scaleFactor} to fit the frame without wrapping issues')
 
-    # Just add one index entry
+    # Each attempt rediscovers the same index term. Record only the final layout.
     if indexEntryText:
         albumIndex.AddIndexEntry(pgno, indexEntryText, pdf.getPageNumber())
 
@@ -451,10 +458,8 @@ def processAreaTextTag(textTag, additional_fonts, area, areaWidth, areaHeight, a
             area, areaHeight, areaWidth, areaRot, pdf, context, state
         )
 
-    # This call should produce an exception, if any of the flowables do not fit inside the frame.
-    # But there seems to be a bug, and no exception is triggered.
-    # We took care of this by making the frame so large, that it always can fit the flowables.
-    # maybe should switch to res=newFrame.split(flowable, pdf) and check the result manually.
+    # ReportLab can leave paragraphs in the list without raising an error.
+    # This is why we size the frame for the entire box before drawing it.
     Frame.addFromList(newFrame, pdf_flowableList, pdf)
 
     for decorationTag in area.findall('decoration'):
@@ -469,6 +474,11 @@ def processTextParas(pdf_flowableList, forceLeading, paragraphText: str, additio
         family, indexEntryText: Any | None, pdf, pdf_styleN, fontScaleFactor: float,
         unprocessed_children: set[Any], line_scales, state: ConversionState, albumIndex: AlbumIndex,
         available_text_width: float) -> tuple[Any, str]:
+    """Append the paragraphs for one layout attempt to the caller's flowable list.
+
+    Return the combined index term and recent text for overflow diagnostics.
+    List processing follows separately in processTextCore.
+    """
     htmlparas = body.findall(".//p")
     baseParagraphStyle = pdf_styleN
     hasParagraphBackground = any('background-color' in p.get('style', '') for p in htmlparas)
@@ -673,6 +683,12 @@ def processTextCore(pdf_flowableList, pdf_styleN, forceLeading, additional_fonts
                     fontScaleFactor: float, context: RenderContext, state: ConversionState, albumIndex: AlbumIndex) -> \
         tuple[bool, str | Any, float | int | Any, float | Any, float | Any, float | Any, float | int | Any, str | Any]:
 
+    """Measure one layout of a text box at the requested font scale.
+
+    Populate the list of ReportLab objects that the caller can draw. Return
+    both an overflow flag and a frame large enough for this attempt, so the
+    caller can retry at a smaller scale or keep the result without clipping.
+    """
     mcf2rl = context.mcf_to_reportlab
 
     # ColorFrame owns the area background; individual paragraphs and runs may
@@ -731,9 +747,8 @@ def processTextCore(pdf_flowableList, pdf_styleN, forceLeading, additional_fonts
     availableTextHeight = frameHeight - topPad - bottomPad
     availableTextWidth = frameWidth - leftPad - rightPad
 
-    # Go through all flowables and test if the fit in the frame. If not increase the frame height.
-    # To solve the problem, that if each paragraph will fit indivdually, and also all together,
-    # we need to keep track of the total summed height+
+    # Paragraphs share one frame. Each one may fit on its own while the
+    # combined height, including top and bottom padding, exceeds the box.
     for flowableListItem in pdf_flowableList:
         neededTextWidth, neededTextHeight = flowableListItem.wrap(availableTextWidth, availableTextHeight)
         finalTotalHeight += neededTextHeight
@@ -752,6 +767,10 @@ def processTextCore(pdf_flowableList, pdf_styleN, forceLeading, additional_fonts
     # vertical discrepancy; the frame is enlarged by that small amount below.
     fitTolerance = 0.5  # points, approximately 0.18 mm
     heightOverflow = finalTotalHeight - frameHeight
+    # Overflow is a clue, not proof of an extra line. A small difference in
+    # character widths could push the last word over the edge. With mixed
+    # font sizes, differences in line spacing could also account for the
+    # extra height even when the words break at the same places.
     textWrapProblem = heightOverflow > fitTolerance
     if heightOverflow > 0 and not textWrapProblem:
         logging.debug(
@@ -759,16 +778,8 @@ def processTextCore(pdf_flowableList, pdf_styleN, forceLeading, additional_fonts
             f"(within {fitTolerance:.2f}-point tolerance); not shrinking"
         )
     if textWrapProblem:
-        # One of the possible causes here is that wrap function has used an extra line (because
-        #  of some slight mismatch in character widths and a frame that matches too precisely?)
-        #  so that a word wraps over when it shouldn't. I don't know how to fix that sensibly.
-        #  Increasing the height is NOT a good visual solution, because the line wrap is still
-        #  not where the user expects it - increasing the width would almost be more sensible!
-        # Another suspected cause is in the use of multiple font sizes in one text. Perhaps the
-        #  line scale (interline space) gets confused by this?
-        # From Mar 2026 the code outside of this will iterate up to 3 times, shrinking the font
-        # slightly to see if it helps. If it doesn't then we increase the frame height as a last
-        # resort, just like we did previously
+        # processAreaTextTag decides whether to retry. Return a usable frame
+        # even on overflow so the last attempt can draw every line.
         frameHeight = finalTotalHeight
     else:
         frameHeight = max(frameHeight, finalTotalHeight)

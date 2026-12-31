@@ -1,0 +1,29 @@
+name: Docker image smoke check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-container:
+    name: Build and convert on Linux
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build the Docker image
+        run: docker build --tag cewe2pdf:manual .
+
+      - name: Convert an album fixture in the container
+        shell: bash
+        run: |
+          album_dir="$RUNNER_TEMP/cewe2pdf-docker-smoke"
+          mkdir -p "$album_dir"
+          cp tests/testEmptyPageOne/test_emptyPageOne.mcf "$album_dir/"
+          cp -a tests/testEmptyPageOne/test_emptyPageOne_mcf-Dateien "$album_dir/"
+          docker run --rm --volume "$album_dir:/data" --workdir /data \
+            cewe2pdf:manual /data/test_emptyPageOne.mcf
+          test -s "$album_dir/test_emptyPageOne.mcf.pdf"

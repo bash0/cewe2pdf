@@ -22,6 +22,7 @@ more detail for users, contributors, and coding assistants.
 | What you want to do | Where to look |
 | --- | --- |
 | Install, configure, and run the converter | [Installation](#install), [configuration](#configuration-files), and [usage](#using-the-program) in this README |
+| Run the converter in Docker | [Docker guide](documents/DOCKER.md) |
 | Understand supported products, album formats, and features | [Acceptable products](#acceptable-products), [album formats](#album-files) and [feature implementations](#feature-implementations)|
 | Start development or understand the architecture | [Developer guide](documents/DEVELOPER_GUIDE.md) |
 | Investigate rendering performance and parallel image preparation | [Rendering optimisation research](documents/RENDERING_OPTIMISATION.md) |
@@ -118,22 +119,8 @@ passepartout and leaves that decoration out of the PDF.
 
 ### 5. Run with Docker (optional)
 
-If you do not want to install Python and Cairo on your machine, build the
-container image from the repository directory:
-
-```shell
-docker build -t cewe2pdf .
-```
-
-Mount the workind directory containing your album into `/data` and pass the album file as
-an argument. The container runs `cewe2pdf.py` from `/app`, where it reads
-`cewe2pdf.ini`:
-
-```shell
-docker run --rm -v $(pwd):/data cewe2pdf /data/MyAlbum.mcf
-```
-
-This will generate `MyAlbum.mcf.pdf` in your current working directory.
+See the [Docker guide](documents/DOCKER.md) for building the image, basic
+conversion, and mounting CEWE resources from Windows, macOS, or Linux.
 
 ## Configuration files
 
